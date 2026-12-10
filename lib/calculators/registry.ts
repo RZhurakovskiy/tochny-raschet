@@ -56,6 +56,8 @@ export type Calculator = {
   mainKeyword: string;
   secondaryKeywords: string[];
   status: CalculatorStatus;
+  /** Дата публикации ("ГГГГ-ММ-ДД") для разметки; по умолчанию - запуск сайта (siteConfig.publishedAt). */
+  publishedAt?: string;
   /** Порядковый номер публикации по карте ключевых слов (Этап 0.5) */
   priority: number;
 };
@@ -283,6 +285,7 @@ export const CALCULATORS: Calculator[] = [
   },
   {
     slug: "imushchestvennyy-vychet",
+    publishedAt: "2026-12-10",
     title: "Калькулятор налогового вычета за квартиру",
     shortTitle: "Вычет за квартиру",
     category: "ipoteka",
@@ -329,7 +332,7 @@ export function getCategoryBySlug(slug: CategorySlug): Category | undefined {
 
 /**
  * Ручной список «популярных сейчас» калькуляторов для главной страницы - подбирается по
- * сезонности из keyword-map.md (например, больничный осенью/зимой, отпускные весной/летом).
+ * сезонности из docs/keyword-map.md (например, больничный осенью/зимой, отпускные весной/летом).
  * Без реального трафика с сайта автоматический рейтинг строить не на чем, поэтому список
  * обновляется руками по сезону, а не считается динамически.
  */

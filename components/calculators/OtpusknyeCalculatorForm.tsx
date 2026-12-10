@@ -230,6 +230,7 @@ export function OtpusknyeCalculatorForm() {
         <Calculator
           key="simple"
           historyId="simple"
+          modeParams={{ mode: "simple" }}
           profileSync={INCOME_12MO_PROFILE_SYNC}
           resultCardTitle="Отпускные"
           fields={[
@@ -259,6 +260,7 @@ export function OtpusknyeCalculatorForm() {
         <Calculator
           key="precise"
           historyId="precise"
+          modeParams={{ mode: "precise" }}
           profileSync={INCOME_12MO_PROFILE_SYNC}
           resultCardTitle="Отпускные"
           fields={[

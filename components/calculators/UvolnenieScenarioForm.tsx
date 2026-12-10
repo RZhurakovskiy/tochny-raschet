@@ -287,6 +287,7 @@ export function UvolnenieScenarioForm() {
         <Calculator
           key="sokraschenie"
           historyId="sokraschenie"
+          modeParams={{ reason: "sokraschenie" }}
           resultCardTitle="Выплаты при сокращении"
           profileSync={[
             {
@@ -316,6 +317,7 @@ export function UvolnenieScenarioForm() {
         <Calculator
           key="own"
           historyId="own"
+          modeParams={{ reason: "own" }}
           resultCardTitle="Компенсация при увольнении"
           profileSync={[
             {

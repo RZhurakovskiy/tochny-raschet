@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { CalculatorSummary } from "@/components/CalculatorSummary";
 import { Faq, type FaqItem } from "@/components/Faq";
 import { RelatedCalculators } from "@/components/RelatedCalculators";
 import { SourceNote } from "@/components/SourceNote";
@@ -69,7 +70,7 @@ export function CalculatorPageLayout({
         description: calculator.description,
         url,
         inLanguage: "ru-RU",
-        datePublished: siteConfig.publishedAt,
+        datePublished: calculator.publishedAt ?? siteConfig.publishedAt,
         dateModified: modifiedAt,
         ...(summary && { abstract: summary }),
         isPartOf: { "@id": `${siteConfig.url}/#website` },
@@ -94,7 +95,7 @@ export function CalculatorPageLayout({
         <h1 className="text-2xl font-bold sm:text-3xl">{calculator.title}</h1>
         <SourceNote updatedAt={modifiedAt} sourceLabel={sourceLabel} sourceUrl={sourceUrl} />
         {/* Краткий ответ: его цитируют поисковики и ИИ-ассистенты (см. lib/calculators/summaries.ts). */}
-        {summary && <p className="mt-4 max-w-3xl leading-relaxed">{summary}</p>}
+        {summary && <CalculatorSummary text={summary} />}
         {/* Страховка на случай, если 1 января наступило, а значения нового года не внесены в
             lib/calculators/rates.ts: калькуляторы продолжают считать по последнему известному году. */}
         {!isRatesYearKnown() && (

@@ -1,6 +1,6 @@
 /**
  * Метаданные статей раздела «Статьи» - структура заранее сделана так, чтобы её было легко
- * перенести в Prisma/PostgreSQL без изменения формы (см. prisma-schema.md), когда появится
+ * перенести в Prisma/PostgreSQL без изменения формы (см. docs/prisma-schema.md), когда появится
  * админка. Пока - просто массив в коде, как и CALCULATORS в lib/calculators/registry.ts.
  * Сам текст статьи живёт отдельно, в components/articles/*.tsx -see getArticleContentComponent
  * в app/blog/[slug]/page.tsx.

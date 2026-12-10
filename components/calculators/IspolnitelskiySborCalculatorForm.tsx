@@ -157,6 +157,7 @@ export function IspolnitelskiySborCalculatorForm() {
           <Calculator
             key="money"
             historyId="money"
+            modeParams={{ mode: "money" }}
             resultCardTitle="Исполнительский сбор (денежное взыскание)"
             fields={[debtField, debtorTypeField]}
             calculate={moneyCalculate}
@@ -167,6 +168,7 @@ export function IspolnitelskiySborCalculatorForm() {
         <Calculator
           key="nonMoney"
           historyId="nonMoney"
+          modeParams={{ mode: "nonMoney" }}
           resultCardTitle="Исполнительский сбор (неимущественное требование)"
           fields={[debtorTypeField]}
           calculate={nonMoneyCalculate}

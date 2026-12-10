@@ -320,6 +320,7 @@ export function PeniCalculatorForm() {
           <Calculator
             key="tax"
             historyId="tax"
+            modeParams={{ mode: "tax" }}
             resultCardTitle="Пеня по налогам"
             fields={[debtField, ...dateFields, rateField]}
             calculate={taxCalculate}
@@ -328,6 +329,7 @@ export function PeniCalculatorForm() {
           <Calculator
             key="utility"
             historyId="utility"
+            modeParams={{ mode: "utility" }}
             resultCardTitle="Пеня по ЖКХ"
             fields={[debtField, ...dateFields, rateField]}
             calculate={(values) => utilityCalculate(values, rates.utilityPenaltyKeyRateCap)}

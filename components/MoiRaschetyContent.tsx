@@ -13,6 +13,7 @@ type HistoryEntry = {
   savedAt: string;
   values: Record<string, string | number | boolean>;
   summary: string;
+  urlParams?: Record<string, string>;
 };
 
 type HistoryEntryWithHref = HistoryEntry & { href: string };
@@ -33,21 +34,16 @@ function parseHistoryKey(key: string): { pathname: string; signature: string } |
 }
 
 /**
- * Восстанавливает ссылку на калькулятор с уже заполненными полями. Для калькуляторов с режимами
- * (пеня/исполнительский сбор) добавляет ?mode= - отличаем по эвристике: явный historyId (режим)
- * всегда одно слово без запятой, а сигнатура по умолчанию - список id полей через запятую.
+ * Восстанавливает ссылку на калькулятор с уже заполненными полями. Режим страницы с вкладками
+ * (?mode=utility, ?reason=own) берётся из самой записи истории - его сохраняет Calculator.
  */
-function buildRecalculateHref(
-  pathname: string,
-  signature: string,
-  values: HistoryEntry["values"],
-): string {
+function buildRecalculateHref(pathname: string, entry: HistoryEntry): string {
   const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(values)) {
+  for (const [key, value] of Object.entries(entry.values)) {
     if (value === "" || value === undefined) continue;
     params.set(key, String(value));
   }
-  if (!signature.includes(",")) params.set("mode", signature);
+  for (const [key, value] of Object.entries(entry.urlParams ?? {})) params.set(key, value);
   const query = params.toString();
   return `${pathname}${query ? `?${query}` : ""}`;
 }
@@ -98,7 +94,7 @@ export function MoiRaschetyContent() {
 
       const withHref: HistoryEntryWithHref[] = entries.map((entry) => ({
         ...entry,
-        href: buildRecalculateHref(parsed.pathname, parsed.signature, entry.values),
+        href: buildRecalculateHref(parsed.pathname, entry),
       }));
 
       const existing = byCalculator.get(slug);

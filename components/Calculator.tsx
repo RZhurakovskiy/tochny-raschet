@@ -119,6 +119,11 @@ type CalculatorProps = {
    */
   historyId?: string;
   /**
+   * Параметры адреса, которые выбирают этот режим на странице с вкладками, например
+   * { mode: "utility" }. Сохраняются в истории, по ним «Мои расчёты» собирают ссылку.
+   */
+  modeParams?: Record<string, string>;
+  /**
    * Связывает поля этого калькулятора с общим профилем пользователя (зарплата, стаж, число детей
    * - см. lib/profile.ts), чтобы не вводить одни и те же данные заново на каждой странице.
    * `toProfile`/`fromProfile` опциональны независимо друг от друга: например, у калькулятора НДФЛ
@@ -142,6 +147,8 @@ type HistoryEntry = {
   savedAt: string;
   values: CalculatorValues;
   summary: string;
+  /** Параметры режима страницы (?mode=utility, ?reason=own) - чтобы «Мои расчёты» открыли нужную вкладку. */
+  urlParams?: Record<string, string>;
 };
 
 function initialValues(fields: CalculatorField[]): CalculatorValues {
@@ -321,6 +328,7 @@ export function Calculator({
   fields,
   calculate,
   historyId,
+  modeParams,
   profileSync,
   resultCardTitle,
 }: CalculatorProps) {
@@ -575,6 +583,7 @@ export function Calculator({
         savedAt: new Date().toISOString(),
         values: { ...values },
         summary: summarizeResult(result),
+        ...(modeParams ? { urlParams: modeParams } : {}),
       };
       setHistory((prev) => {
         const deduped = prev.filter(
