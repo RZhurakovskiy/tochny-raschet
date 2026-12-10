@@ -14,6 +14,17 @@ import {
   NPD_RATE_FROM_INDIVIDUALS,
 } from "@/lib/calculators/constants";
 import type { YearRates } from "@/lib/calculators/rates";
+import {
+  CADASTRAL_SHARE,
+  MIN_OWNERSHIP_YEARS,
+  MIN_OWNERSHIP_YEARS_SPECIAL,
+  SALE_DEDUCTION,
+} from "@/lib/calculators/nalog-s-prodazhi";
+import {
+  COURT_FEE_MAX,
+  COURT_FEE_MIN,
+  COURT_FEE_NON_PROPERTY,
+} from "@/lib/calculators/gosposhlina";
 import { formatCurrency, formatKopecks, formatNumber } from "@/lib/format";
 
 /** 0.12 → "12", 0.095 → "9,5". */
@@ -77,6 +88,10 @@ export function getCalculatorSummary(slug: string, rates: YearRates): string | u
       return `Социальный вычет возвращает 13% от расходов на лечение, обучение, спорт и страхование жизни (ст. 219 НК РФ). Общий лимит расходов - ${formatNumber(SOCIAL_DEDUCTION_LIMIT)} ₽ в год на человека, это до ${formatNumber(SOCIAL_DEDUCTION_LIMIT * 0.13)} ₽ возврата. Обучение ребёнка - отдельно, до ${formatNumber(CHILD_EDUCATION_DEDUCTION_LIMIT)} ₽ на каждого ребёнка (до ${formatNumber(CHILD_EDUCATION_DEDUCTION_LIMIT * 0.13)} ₽ возврата), дорогостоящее лечение - без лимита. Вернуть можно не больше НДФЛ, уплаченного за тот же год; неиспользованный остаток на следующий год не переносится.`;
     case "kompensaciya-za-zaderzhku-zarplaty":
       return `За каждый день задержки зарплаты, отпускных или расчёта при увольнении работодатель обязан заплатить не меньше 1/150 ключевой ставки ЦБ от невыплаченной суммы (ст. 236 ТК РФ), даже если не виноват. Компенсация = долг × ставка ЦБ / 150 × дни. Дни считаются со следующего дня после срока выплаты по день расчёта включительно. При ставке ${percent(CBR_KEY_RATE)}% это ${((CBR_KEY_RATE / 150) * 100).toFixed(3).replace(".", ",")}% в день, или около ${formatNumber(Math.round((10_000 * CBR_KEY_RATE * 30) / 150))} ₽ за месяц на каждые 10 000 ₽ долга. Трудовой или коллективный договор может установить больший размер.`;
+    case "nalog-s-prodazhi-kvartiry":
+      return `НДФЛ с продажи квартиры не платят, если владели ею дольше минимального срока: ${MIN_OWNERSHIP_YEARS} лет, или ${MIN_OWNERSHIP_YEARS_SPECIAL} года - для единственного жилья, полученного в наследство или в дар от родственника, приватизированного или по ренте (ст. 217.1 НК РФ). Иначе налог 13% (15% с базы сверх 2,4 млн ₽ в год) считают с цены продажи, но не меньше ${percent(CADASTRAL_SHARE)}% кадастровой стоимости, за вычетом ${formatNumber(SALE_DEDUCTION)} ₽ или подтверждённых расходов на покупку - что выгоднее (ст. 220 НК РФ). Продали дешевле, чем купили, - налога нет, но декларацию 3-НДФЛ подать нужно.`;
+    case "gosposhlina-v-sud":
+      return `Госпошлина по иску о взыскании денег в районный суд или мировому судье - от ${formatNumber(COURT_FEE_MIN)} ₽ при цене иска до 100 000 ₽ и дальше по шкале: например, 17 000 ₽ при 600 000 ₽, не больше ${formatNumber(COURT_FEE_MAX)} ₽ (ст. 333.19 НК РФ). За судебный приказ - половина. Неимущественный иск гражданина - ${formatNumber(COURT_FEE_NON_PROPERTY)} ₽. Работники по трудовым спорам и истцы по алиментам не платят пошлину, потребители и инвалиды I-II группы - только с суммы иска сверх 1 млн ₽ (ст. 333.36 НК РФ).`;
     case "trudovoy-dogovor-vs-samozanyatost":
       return `По трудовому договору с дохода удерживается НДФЛ 13-22%, а работодатель сам платит взносы на пенсию и больничные. Самозанятый платит налог на профессиональный доход: ${percent(NPD_RATE_FROM_INDIVIDUALS)}% с оплат от физлиц и ${percent(NPD_RATE_FROM_BUSINESSES)}% от компаний и ИП (закон № 422-ФЗ), но пенсионный стаж и больничные оплачивает сам: в ${year} году минимум ${formatKopecks(rates.voluntaryPensionAnnual)} ₽ в год на пенсию.`;
     default:
