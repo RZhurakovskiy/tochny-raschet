@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import { NumberInput } from "@/components/NumberInput";
-import { checkPayment } from "@/lib/calculators/audit";
+import { AUDIT_CLOSE_SHARE, checkPayment } from "@/lib/calculators/audit";
 import { formatCurrency } from "@/lib/format";
 
 export type PaymentAudit = {
@@ -15,6 +15,10 @@ export type PaymentAudit = {
   reasons: string[];
   /** Пояснение, если деньги приходят несколькими платежами (больничный: работодатель и СФР). */
   paidInParts?: string;
+  /** Допуск «почти совпадает», доля суммы. По умолчанию 1%; шире - где наш расчёт упрощённый. */
+  closeShare?: number;
+  /** Почему расхождение в пределах допуска - не повод для тревоги. */
+  closeNote?: string;
 };
 
 /**
@@ -22,10 +26,17 @@ export type PaymentAudit = {
  * расчётом, а если нет - почему так бывает и что делать. Сумма остаётся только на этой странице:
  * в адрес, историю и профиль она не попадает.
  */
-export function PaymentAuditBlock({ expected, subject, reasons, paidInParts }: PaymentAudit) {
+export function PaymentAuditBlock({
+  expected,
+  subject,
+  reasons,
+  paidInParts,
+  closeShare = AUDIT_CLOSE_SHARE,
+  closeNote = "Так бывает, если бухгалтерия иначе округлила средний заработок или учла день по-другому.",
+}: PaymentAudit) {
   const [paid, setPaid] = useState<number | "">("");
   const inputId = useId();
-  const check = paid !== "" && paid > 0 ? checkPayment(expected, paid) : null;
+  const check = paid !== "" && paid > 0 ? checkPayment(expected, paid, closeShare) : null;
 
   return (
     <section
@@ -63,8 +74,8 @@ export function PaymentAuditBlock({ expected, subject, reasons, paidInParts }: P
           {check.status === "close" && (
             <p>
               <strong>Почти совпадает:</strong> разница {formatCurrency(Math.abs(check.diff))},
-              меньше 1% суммы. Так бывает, если бухгалтерия иначе округлила средний заработок или
-              учла день по-другому. Если хотите разобраться - попросите расчётный листок.
+              меньше {Math.round(closeShare * 100)}% суммы. {closeNote} Если хотите разобраться -
+              попросите расчётный листок.
             </p>
           )}
           {check.status === "underpaid" && (

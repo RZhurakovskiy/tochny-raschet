@@ -12,6 +12,11 @@ describe("сверка выплаты с расчётом", () => {
     expect(checkPayment(28_550, 28_300)).toEqual({ status: "close", diff: 250 });
   });
 
+  test("с допуском 10% (упрощённый расчёт) разница 8% - почти совпадает", () => {
+    expect(checkPayment(100_000, 92_000, 0.1)).toEqual({ status: "close", diff: 8_000 });
+    expect(checkPayment(100_000, 85_000, 0.1).status).toBe("underpaid");
+  });
+
   test("больше 1% меньше расчёта - недоплата", () => {
     expect(checkPayment(28_550, 25_000)).toEqual({ status: "underpaid", diff: 3_550 });
   });
