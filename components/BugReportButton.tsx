@@ -176,6 +176,13 @@ export function BugReportButton() {
                   placeholder="Если нужен ответ"
                   className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent-soft"
                 />
+                <p className="mt-2 text-xs text-muted">
+                  Отправляя сообщение, вы соглашаетесь с{" "}
+                  <a href="/politika-konfidencialnosti" target="_blank" className="underline">
+                    политикой конфиденциальности
+                  </a>
+                  . Вместе с текстом мы получим адрес страницы.
+                </p>
 
                 {/* Поле-ловушка для ботов: скрыто от людей и от скринридеров, см. app/api/bug-report. */}
                 <input

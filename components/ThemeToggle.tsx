@@ -4,13 +4,13 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 
 /**
  * Выбор темы: светлая, тёмная или как в системе. Выбор хранится в localStorage под ключом
- * "theme"; без сохранённого выбора действует тёмная тема (см. THEME_INIT_SCRIPT в app/layout.tsx,
+ * "theme"; без сохранённого выбора тема как в системе (см. THEME_INIT_SCRIPT в app/layout.tsx,
  * который применяет тему до первой отрисовки по тем же правилам).
  */
 type ThemePreference = "light" | "dark" | "system";
 
 const STORAGE_KEY = "theme";
-const DEFAULT_PREFERENCE: ThemePreference = "dark";
+const DEFAULT_PREFERENCE: ThemePreference = "system";
 const SYSTEM_DARK_QUERY = "(prefers-color-scheme: dark)";
 
 type Listener = () => void;

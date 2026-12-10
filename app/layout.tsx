@@ -11,6 +11,7 @@ import { YandexAdsLoader } from "@/components/YandexAdsLoader";
 import { RouteProgressBar } from "@/components/RouteProgressBar";
 import { BugReportButton } from "@/components/BugReportButton";
 import { AppTour } from "@/components/AppTour";
+import { CookieNotice } from "@/components/CookieNotice";
 import { RatesProvider } from "@/components/RatesProvider";
 import { getRatesYear } from "@/lib/calculators/rates";
 
@@ -23,17 +24,20 @@ export const revalidate = 3600;
 /**
  * Применяет сохранённую тему до первой отрисовки, чтобы избежать мигания. Варианты в localStorage
  * ("theme"): "light", "dark" или "system" (по настройке устройства). Без сохранённого выбора -
- * тёмная тема. Те же правила использует ThemeToggle.
+ * как в системе. Те же правила использует ThemeToggle.
  */
 const THEME_INIT_SCRIPT = `
   try {
     var theme = localStorage.getItem("theme");
-    var dark = theme === "system"
-      ? window.matchMedia("(prefers-color-scheme: dark)").matches
-      : theme !== "light";
+    var dark = theme === "light" || theme === "dark"
+      ? theme === "dark"
+      : window.matchMedia("(prefers-color-scheme: dark)").matches;
     if (dark) document.documentElement.classList.add("dark");
   } catch (e) {
-    document.documentElement.classList.add("dark");
+    // localStorage недоступен - всё равно следуем системе.
+    if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      document.documentElement.classList.add("dark");
+    }
   }
 `;
 
@@ -59,7 +63,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#18181b",
+  // Цвет панели браузера на телефоне - под системную тему, как и сам сайт по умолчанию.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#18181b" },
+  ],
 };
 
 export default function RootLayout({
@@ -75,6 +83,7 @@ export default function RootLayout({
         </Script>
         <SiteJsonLd />
         <AppTour />
+        <CookieNotice enabled={Boolean(siteConfig.yandexMetrikaId)} />
         <RouteProgressBar />
         <Header />
         <main className="flex-1">

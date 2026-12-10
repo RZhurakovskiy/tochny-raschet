@@ -15,11 +15,18 @@ export function YandexMetrika() {
           k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
           (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
 
+          // defer: первый просмотр отправляем сами, без query-строки: в ней суммы из
+          // калькуляторов (см. analyticsUrl в lib/analytics.ts). Вебвизор выключен: он
+          // записывает то, что вводят в поля, то есть доходы, долги и алименты посетителей.
           ym(${counterId}, "init", {
+            defer: true,
             clickmap: true,
             trackLinks: true,
             accurateTrackBounce: true,
-            webvisor: true
+            webvisor: false
+          });
+          ym(${counterId}, "hit", location.origin + location.pathname, {
+            referer: document.referrer ? document.referrer.split(/[?#]/)[0] : undefined
           });
         `}
       </Script>

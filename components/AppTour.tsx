@@ -6,6 +6,25 @@ import { APP_VERSION } from "@/lib/app-version";
 
 const TOUR_KEY = `tochny-raschet-tour-${APP_VERSION}`;
 
+/** Событие закрытия тура - его ждёт CookieNotice, чтобы не показываться поверх тура. */
+export const TOUR_CLOSED_EVENT = "tochny-raschet:tour-closed";
+
+/**
+ * Тур показывается только на главной. Кто пришёл из поиска сразу на калькулятор, знает, зачем
+ * пришёл: карточка в углу только закрывала бы ему форму и результат.
+ */
+const TOUR_PATH = "/";
+
+/** Будет ли показан тур на этой странице (главная, и тур ещё не закрыт в этой версии сайта). */
+export function isTourPending(): boolean {
+  if (window.location.pathname !== TOUR_PATH) return false;
+  try {
+    return !window.localStorage.getItem(TOUR_KEY);
+  } catch {
+    return false;
+  }
+}
+
 const POINTS = [
   {
     title: "Считает сразу",
@@ -50,12 +69,9 @@ export function AppTour() {
 
   // Небольшая пауза, чтобы карточка появилась после того, как страница отрисовалась.
   useEffect(() => {
+    // Без localStorage isTourPending() даёт false: иначе карточка появлялась бы при каждом визите.
     const timer = window.setTimeout(() => {
-      try {
-        if (!window.localStorage.getItem(TOUR_KEY)) setOpen(true);
-      } catch {
-        // Без localStorage не показываем: иначе карточка появлялась бы на каждой странице.
-      }
+      if (isTourPending()) setOpen(true);
     }, 600);
     return () => window.clearTimeout(timer);
   }, []);
@@ -63,10 +79,7 @@ export function AppTour() {
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        markSeen();
-        setOpen(false);
-      }
+      if (event.key === "Escape") finish();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -75,6 +88,7 @@ export function AppTour() {
   function finish() {
     markSeen();
     setOpen(false);
+    window.dispatchEvent(new Event(TOUR_CLOSED_EVENT));
   }
 
   if (!open) return null;

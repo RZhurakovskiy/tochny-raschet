@@ -15,7 +15,11 @@ export function Footer() {
             if (calculators.length === 0) return null;
             return (
               <div key={category.slug}>
-                <h2 className="mb-2 text-sm font-semibold">{category.title}</h2>
+                <h2 className="mb-2 text-sm font-semibold">
+                  <Link href={`/kalkulyatory/${category.slug}`} className="hover:text-accent">
+                    {category.title}
+                  </Link>
+                </h2>
                 <ul className="space-y-1 text-sm text-muted">
                   {calculators.map((calculator) => (
                     <li key={calculator.slug}>
@@ -47,6 +51,9 @@ export function Footer() {
             </Link>
             <Link href="/kak-schitaem" className="hover:text-accent">
               Как мы считаем
+            </Link>
+            <Link href="/politika-konfidencialnosti" className="hover:text-accent">
+              Конфиденциальность
             </Link>
           </nav>
         </div>

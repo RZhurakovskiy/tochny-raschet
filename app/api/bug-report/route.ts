@@ -16,8 +16,27 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const recentRequests = new Map<string, number[]>();
 
+/** Удаляет IP без свежих запросов, чтобы Map не рос всё время работы процесса. */
+function pruneExpired(now: number) {
+  for (const [ip, timestamps] of recentRequests) {
+    if (timestamps.every((time) => now - time >= RATE_LIMIT_WINDOW_MS)) recentRequests.delete(ip);
+  }
+}
+
+/**
+ * IP посетителя. Берём последний адрес в x-forwarded-for: его дописывает наш обратный прокси
+ * (Caddy) и подделать его нельзя. Первые значения присылает сам клиент - по ним бот обходил бы
+ * лимит, подставляя каждый раз новый «IP».
+ */
+function clientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  const last = forwarded?.split(",").at(-1)?.trim();
+  return last || request.headers.get("x-real-ip") || "unknown";
+}
+
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
+  if (recentRequests.size > 1000) pruneExpired(now);
   const timestamps = (recentRequests.get(ip) ?? []).filter(
     (time) => now - time < RATE_LIMIT_WINDOW_MS,
   );
@@ -67,8 +86,7 @@ export async function POST(request: Request) {
     return badRequest("Проверьте адрес почты - похоже, в нём опечатка");
   }
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (isRateLimited(ip)) {
+  if (isRateLimited(clientIp(request))) {
     return NextResponse.json(
       { error: "Слишком много сообщений подряд - попробуйте через несколько минут" },
       { status: 429 },
@@ -86,7 +104,7 @@ export async function POST(request: Request) {
     console.error("Не удалось отправить багрепорт:", error);
     if (error instanceof BugReportNotConfiguredError) {
       return NextResponse.json(
-        { error: "Форма обратной связи временно не работает - мы уже знаем об этом" },
+        { error: "Форма обратной связи временно не работает - попробуйте позже" },
         { status: 503 },
       );
     }

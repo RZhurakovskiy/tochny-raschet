@@ -1,3 +1,5 @@
+import { analyticsUrl } from "@/lib/analytics";
+
 /**
  * Переходы между страницами внутри сайта идут без перезагрузки, поэтому Яндекс.Метрика сама их
  * не видит - сообщаем ей о каждом переходе вручную (первый просмотр учитывает сам init счётчика).
@@ -12,7 +14,8 @@ export function onRouterTransitionStart(
   const counterId = Number(process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID);
   if (!counterId || typeof window.ym !== "function") return;
 
-  window.ym(counterId, "hit", new URL(url, window.location.origin).href, {
-    referer: window.location.href,
+  // Адреса без query-строки - в ней суммы из калькуляторов (см. analyticsUrl).
+  window.ym(counterId, "hit", analyticsUrl(url), {
+    referer: analyticsUrl(window.location.href),
   });
 }
