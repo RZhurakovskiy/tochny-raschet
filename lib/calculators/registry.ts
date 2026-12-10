@@ -16,7 +16,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "zarplata-i-nalogi",
     title: "Зарплата и налоги",
-    description: "Расчёт НДФЛ и зарплаты на руки",
+    description: "НДФЛ, зарплата на руки и вычеты",
   },
   {
     slug: "otpuska-i-uvolnenie",
@@ -36,7 +36,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "dolgi-i-shtrafy",
     title: "Долги и штрафы",
-    description: "Пени, штрафы и исполнительский сбор",
+    description: "Пени, штрафы, сбор приставов и задержка зарплаты",
   },
   {
     slug: "ipoteka",
@@ -299,6 +299,40 @@ export const CALCULATORS: Calculator[] = [
     ],
     status: "published",
     priority: 11.5,
+  },
+  {
+    slug: "socialnyy-vychet",
+    publishedAt: "2026-12-10",
+    title: "Калькулятор социального налогового вычета",
+    shortTitle: "Вычет за лечение и обучение",
+    category: "zarplata-i-nalogi",
+    description:
+      "Сколько НДФЛ вернётся за лечение, обучение своё и детей, спорт и страхование жизни с учётом лимитов 150 000 и 110 000 ₽.",
+    mainKeyword: "социальный налоговый вычет калькулятор",
+    secondaryKeywords: [
+      "вычет за лечение калькулятор",
+      "вычет за обучение ребенка",
+      "сколько вернут за лечение зубов",
+    ],
+    status: "published",
+    priority: 8.7,
+  },
+  {
+    slug: "kompensaciya-za-zaderzhku-zarplaty",
+    publishedAt: "2026-12-10",
+    title: "Калькулятор компенсации за задержку зарплаты",
+    shortTitle: "Задержка зарплаты",
+    category: "dolgi-i-shtrafy",
+    description:
+      "Сколько работодатель должен доплатить за каждый день задержки зарплаты, отпускных или расчёта при увольнении - 1/150 ключевой ставки ЦБ.",
+    mainKeyword: "компенсация за задержку зарплаты калькулятор",
+    secondaryKeywords: [
+      "компенсация за задержку заработной платы ст 236",
+      "проценты за задержку расчета при увольнении",
+      "задержка зарплаты 1/150 ставки",
+    ],
+    status: "published",
+    priority: 7.2,
   },
 ];
 

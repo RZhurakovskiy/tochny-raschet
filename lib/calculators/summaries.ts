@@ -7,6 +7,9 @@ import {
   ENFORCEMENT_FEE_RATE_2026,
   MORTGAGE_INTEREST_DEDUCTION_LIMIT,
   PROPERTY_DEDUCTION_LIMIT,
+  CHILD_EDUCATION_DEDUCTION_LIMIT,
+  SOCIAL_DEDUCTION_LIMIT,
+  CBR_KEY_RATE,
   NPD_RATE_FROM_BUSINESSES,
   NPD_RATE_FROM_INDIVIDUALS,
 } from "@/lib/calculators/constants";
@@ -70,6 +73,10 @@ export function getCalculatorSummary(slug: string, rates: YearRates): string | u
       return `Платёж по ипотеке считается по формуле аннуитета: A = P × r / (1 − (1 + r)^−n), где P - остаток долга, r - месячная ставка, n - срок в месяцах. Досрочный платёж уменьшает долг и общую переплату по процентам. С уплаченных процентов можно вернуть НДФЛ: база вычета - до ${formatNumber(MORTGAGE_INTEREST_DEDUCTION_LIMIT)} ₽ (п. 4 ст. 220 НК РФ).`;
     case "imushchestvennyy-vychet":
       return `Имущественный вычет за покупку жилья - до ${formatNumber(PROPERTY_DEDUCTION_LIMIT)} ₽ стоимости на человека за жизнь, это до ${formatNumber(PROPERTY_DEDUCTION_LIMIT * 0.13)} ₽ возврата НДФЛ при ставке 13%; с процентов по ипотеке - ещё до ${formatNumber(MORTGAGE_INTEREST_DEDUCTION_LIMIT)} ₽ вычета, или до ${formatNumber(MORTGAGE_INTEREST_DEDUCTION_LIMIT * 0.13)} ₽ (ст. 220 НК РФ). Каждый год возвращается не больше удержанного за год налога, остаток переносится на следующие годы. При доходе выше 2,4 млн ₽ в год часть вычета возвращается по ставке 15% и выше. Супруги при покупке в браке получают по своему лимиту.`;
+    case "socialnyy-vychet":
+      return `Социальный вычет возвращает 13% от расходов на лечение, обучение, спорт и страхование жизни (ст. 219 НК РФ). Общий лимит расходов - ${formatNumber(SOCIAL_DEDUCTION_LIMIT)} ₽ в год на человека, это до ${formatNumber(SOCIAL_DEDUCTION_LIMIT * 0.13)} ₽ возврата. Обучение ребёнка - отдельно, до ${formatNumber(CHILD_EDUCATION_DEDUCTION_LIMIT)} ₽ на каждого ребёнка (до ${formatNumber(CHILD_EDUCATION_DEDUCTION_LIMIT * 0.13)} ₽ возврата), дорогостоящее лечение - без лимита. Вернуть можно не больше НДФЛ, уплаченного за тот же год; неиспользованный остаток на следующий год не переносится.`;
+    case "kompensaciya-za-zaderzhku-zarplaty":
+      return `За каждый день задержки зарплаты, отпускных или расчёта при увольнении работодатель обязан заплатить не меньше 1/150 ключевой ставки ЦБ от невыплаченной суммы (ст. 236 ТК РФ), даже если не виноват. Компенсация = долг × ставка ЦБ / 150 × дни. Дни считаются со следующего дня после срока выплаты по день расчёта включительно. При ставке ${percent(CBR_KEY_RATE)}% это ${((CBR_KEY_RATE / 150) * 100).toFixed(3).replace(".", ",")}% в день, или около ${formatNumber(Math.round((10_000 * CBR_KEY_RATE * 30) / 150))} ₽ за месяц на каждые 10 000 ₽ долга. Трудовой или коллективный договор может установить больший размер.`;
     case "trudovoy-dogovor-vs-samozanyatost":
       return `По трудовому договору с дохода удерживается НДФЛ 13-22%, а работодатель сам платит взносы на пенсию и больничные. Самозанятый платит налог на профессиональный доход: ${percent(NPD_RATE_FROM_INDIVIDUALS)}% с оплат от физлиц и ${percent(NPD_RATE_FROM_BUSINESSES)}% от компаний и ИП (закон № 422-ФЗ), но пенсионный стаж и больничные оплачивает сам: в ${year} году минимум ${formatKopecks(rates.voluntaryPensionAnnual)} ₽ в год на пенсию.`;
     default:

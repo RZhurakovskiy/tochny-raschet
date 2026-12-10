@@ -66,3 +66,19 @@ export function countOverdueDays(dueDate: string, paymentDate: string): number {
 export function todayInMoscow(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(now);
 }
+
+/**
+ * Компенсация за задержку зарплаты (ст. 236 ТК РФ): не ниже 1/150 ключевой ставки ЦБ от
+ * невыплаченной суммы за каждый день задержки - со следующего дня после срока выплаты по день
+ * фактического расчёта включительно (дни считает countOverdueDays). Договор может установить
+ * больший размер - тогда divisor меньше 150.
+ */
+export function calculateSalaryDelayCompensation(
+  amount: number,
+  days: number,
+  keyRate: number,
+  divisor: number = 150,
+): number {
+  if (amount <= 0 || days <= 0) return 0;
+  return (amount * keyRate * days) / divisor;
+}
