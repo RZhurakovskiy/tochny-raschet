@@ -105,7 +105,7 @@ export function OkladIzZarplatyCalculatorForm() {
             label: "Желаемая сумма на руки",
             unit: "₽",
             min: 0,
-            placeholder: "Например, 100000",
+            placeholder: "Например, 100 000",
           },
           {
             id: "period",

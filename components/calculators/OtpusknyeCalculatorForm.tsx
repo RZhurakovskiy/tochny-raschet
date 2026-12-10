@@ -239,7 +239,7 @@ export function OtpusknyeCalculatorForm() {
               label: "Доход за последние 12 месяцев",
               unit: "₽",
               min: 0,
-              placeholder: "Например, 960000",
+              placeholder: "Например, 960 000",
               hint: "Оклад, премии, надбавки - без больничных, отпускных и матпомощи (см. пояснение ниже)",
             },
             {
@@ -268,7 +268,7 @@ export function OtpusknyeCalculatorForm() {
               label: "Доход за последние 12 месяцев",
               unit: "₽",
               min: 0,
-              placeholder: "Например, 960000",
+              placeholder: "Например, 960 000",
               hint: "Без учёта неполного месяца из расчёта ниже",
             },
             {

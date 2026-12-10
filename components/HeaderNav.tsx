@@ -210,8 +210,9 @@ export function MobileNav({ items }: { items: CategoryWithCalculators[] }) {
         // бы от узкой кнопки и уезжал за левый край экрана (найдено живым тестом в браузере).
         // fixed + right, посчитанный от вьюпорта, не зависит от того, где кнопка стоит в ряду.
         <div
-          className="fixed right-4 z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border bg-card/95 py-2 shadow-xl backdrop-blur"
-          style={{ top: menuTop }}
+          className="fixed right-4 z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card/95 py-2 shadow-xl backdrop-blur"
+          // Не выше экрана: в горизонтальной ориентации раскрытый раздел иначе уходил за нижний край.
+          style={{ top: menuTop, maxHeight: `calc(100dvh - ${menuTop}px - 1.5rem)` }}
         >
           {items.map(({ category, calculators }) => {
             const isOpen = openSlug === category.slug;
@@ -249,7 +250,8 @@ export function MobileNav({ items }: { items: CategoryWithCalculators[] }) {
           <Link
             href="/moi-raschety"
             onClick={() => setMenuOpen(false)}
-            className="mt-1 block border-t border-border px-4 py-3 text-sm font-medium hover:bg-accent-soft hover:text-accent-soft-foreground"
+            // От sm ссылка уже есть в шапке рядом с меню - здесь не дублируем.
+            className="mt-1 block border-t border-border px-4 py-3 text-sm font-medium hover:bg-accent-soft hover:text-accent-soft-foreground sm:hidden"
           >
             Мои расчёты
           </Link>

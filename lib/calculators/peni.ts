@@ -49,3 +49,20 @@ export function calculateUtilityPenalty(
     rateCapped: effectiveKeyRate < keyRate,
   };
 }
+
+/**
+ * Дней просрочки между последним днём срока оплаты и днём оплаты (даты "ГГГГ-ММ-ДД").
+ * И по налогам (п. 3 ст. 75 НК РФ: со дня возникновения недоимки по день исполнения
+ * обязанности включительно), и по ЖКХ (п. 14 ст. 155 ЖК РФ: по день фактической оплаты)
+ * день оплаты считается, а сам последний день срока - нет. Срок 10-го, оплата 12-го - 2 дня.
+ */
+export function countOverdueDays(dueDate: string, paymentDate: string): number {
+  const due = Date.parse(`${dueDate}T00:00:00Z`);
+  const paid = Date.parse(`${paymentDate}T00:00:00Z`);
+  return Math.round((paid - due) / 86_400_000);
+}
+
+/** Сегодняшняя дата по Москве в формате "ГГГГ-ММ-ДД". */
+export function todayInMoscow(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(now);
+}

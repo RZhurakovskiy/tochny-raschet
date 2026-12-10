@@ -213,7 +213,7 @@ export function DekretIVychetyScenarioForm() {
           label: "Зарплата в месяц",
           unit: "₽",
           min: 0,
-          placeholder: "Например, 80000",
+          placeholder: "Например, 80 000",
           hint: "Используется для декретных и пособия по уходу - в расчёте считается неизменной за последние 2 года",
         },
         {

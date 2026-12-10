@@ -167,7 +167,7 @@ export function DetskieVychetyCalculatorForm() {
             label: "Доход в месяц (до вычета)",
             unit: "₽",
             min: 0,
-            placeholder: "Например, 80000",
+            placeholder: "Например, 80 000",
           },
           {
             id: "childrenCount",

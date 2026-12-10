@@ -85,6 +85,14 @@ function buildBreakdown(
   return steps;
 }
 
+/** Ответ «вернуть нечего» с объяснением почему. */
+function noRefund(reason: string): CalculationResult {
+  return {
+    ok: true,
+    lines: [{ label: "Вернёте", value: formatCurrency(0), hint: reason, emphasis: true }],
+  };
+}
+
 function calculate(values: CalculatorValues): CalculationResult {
   const propertyCost = Number(values.propertyCost);
   const monthlyIncome = Number(values.monthlyIncome);
@@ -95,14 +103,16 @@ function calculate(values: CalculatorValues): CalculationResult {
 
   if (propertyCost <= 0) return { ok: false, error: "Стоимость жилья должна быть больше нуля" };
   if (monthlyIncome <= 0) return { ok: false, error: "Доход должен быть больше нуля" };
+  // Это не ошибки ввода, а ответ «вычета нет» - показываем как обычный результат, не красным.
   if (publicFunds >= propertyCost) {
-    return { ok: false, error: "Маткапитал и субсидии не могут покрывать всю стоимость жилья" };
+    return noRefund(
+      "Жильё оплачено маткапиталом и субсидиями целиком - бюджетные деньги в вычет не входят (п. 5 ст. 220 НК РФ)",
+    );
   }
   if (previouslyUsed >= PROPERTY_DEDUCTION_LIMIT && mortgageInterest <= 0) {
-    return {
-      ok: false,
-      error: `Лимит основного вычета ${formatCurrency(PROPERTY_DEDUCTION_LIMIT)} уже использован - остаётся только вычет по процентам, если ипотека на это жильё`,
-    };
+    return noRefund(
+      `Лимит основного вычета ${formatCurrency(PROPERTY_DEDUCTION_LIMIT)} уже использован. Остаётся только вычет по процентам, если жильё куплено в ипотеку - укажите их выше`,
+    );
   }
 
   const annualIncome = monthlyIncome * 12;
@@ -188,7 +198,7 @@ export function ImushchestvennyyVychetCalculatorForm() {
           label: "Стоимость жилья",
           unit: "₽",
           min: 0,
-          placeholder: "Например, 6000000",
+          placeholder: "Например, 6 000 000",
           hint: "По договору купли-продажи или ДДУ; отделку можно добавить, если жильё куплено без неё",
         },
         {
@@ -197,7 +207,7 @@ export function ImushchestvennyyVychetCalculatorForm() {
           label: "Доход в месяц (до вычета НДФЛ)",
           unit: "₽",
           min: 0,
-          placeholder: "Например, 100000",
+          placeholder: "Например, 100 000",
           hint: "Только доход, с которого удерживается НДФЛ: зарплата, аренда, продажа имущества",
         },
         {

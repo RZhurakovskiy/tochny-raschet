@@ -120,7 +120,7 @@ export function AlimentyCalculatorForm() {
             label: "Доход плательщика за месяц (до вычета НДФЛ)",
             unit: "₽",
             min: 0,
-            placeholder: "Например, 96000",
+            placeholder: "Например, 96 000",
           },
           {
             id: "childrenCount",

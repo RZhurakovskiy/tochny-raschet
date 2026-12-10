@@ -118,7 +118,7 @@ export function KompensaciyaOtpuskaCalculatorForm() {
           label: "Доход за последние 12 месяцев",
           unit: "₽",
           min: 0,
-          placeholder: "Например, 960000",
+          placeholder: "Например, 960 000",
         },
         {
           id: "fullMonths",

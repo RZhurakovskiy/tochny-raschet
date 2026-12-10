@@ -83,7 +83,9 @@ export function CalculatorPageLayout({
       <div className="print:hidden">
         <Breadcrumbs
           items={[
-            ...(category ? [{ label: category.title }] : []),
+            ...(category
+              ? [{ label: category.title, href: `/kalkulyatory/${category.slug}` }]
+              : []),
             { label: calculator.shortTitle },
           ]}
         />

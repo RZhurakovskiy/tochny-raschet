@@ -13,7 +13,10 @@ export function PlannedCalculatorPage({ calculator }: { calculator: Calculator }
   return (
     <>
       <Breadcrumbs
-        items={[...(category ? [{ label: category.title }] : []), { label: calculator.shortTitle }]}
+        items={[
+          ...(category ? [{ label: category.title, href: `/kalkulyatory/${category.slug}` }] : []),
+          { label: calculator.shortTitle },
+        ]}
       />
       <article className="mx-auto max-w-6xl px-4 py-6">
         <h1 className="text-2xl font-bold sm:text-3xl">{calculator.title}</h1>

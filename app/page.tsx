@@ -36,10 +36,8 @@ export default function Home() {
         года, с разбором расчёта по шагам и живым пересчётом там, где это важно.
       </p>
 
-      <div className="mt-10">
-        <HomeIpotekaTeaser />
-      </div>
-
+      {/* Сначала то, за чем приходит большинство: зарплата, НДФЛ, больничный, отпускные.
+          Ипотека - витрина живого пересчёта, но запрос узкий, поэтому ниже популярного. */}
       <div className="mt-10">
         <QuickIncomeWidget />
       </div>
@@ -60,6 +58,10 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <div className="mt-10">
+        <HomeIpotekaTeaser />
+      </div>
 
       <div className="mt-10">
         <CalculatorSearch items={items} />

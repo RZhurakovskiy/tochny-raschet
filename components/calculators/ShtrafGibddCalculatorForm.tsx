@@ -72,7 +72,7 @@ export function ShtrafGibddCalculatorForm() {
           label: "Сумма штрафа по постановлению",
           unit: "₽",
           min: 0,
-          placeholder: "Например, 1000",
+          placeholder: "Например, 1 000",
         },
         {
           id: "daysSinceIssued",

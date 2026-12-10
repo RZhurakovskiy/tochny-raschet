@@ -87,7 +87,7 @@ export function IpotekaCalculatorForm() {
             label: "Остаток долга по ипотеке",
             unit: "₽",
             min: 0,
-            placeholder: "Например, 5000000",
+            placeholder: "Например, 5 000 000",
             hint: "Текущий остаток, не первоначальная сумма кредита - смотрите в приложении банка",
           },
           {

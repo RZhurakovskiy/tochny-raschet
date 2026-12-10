@@ -108,7 +108,7 @@ export function IpotekaVychetCalculatorForm() {
           label: "Проценты по ипотеке (уплаченные и будущие)",
           unit: "₽",
           min: 0,
-          placeholder: "Например, 4000000",
+          placeholder: "Например, 4 000 000",
           hint: "Можно взять из расчёта выше («Переплата по процентам») или из справки банка",
           fullWidth: true,
         },
@@ -118,7 +118,7 @@ export function IpotekaVychetCalculatorForm() {
           label: "Доход супруга А в месяц (до вычета НДФЛ)",
           unit: "₽",
           min: 0,
-          placeholder: "Например, 150000",
+          placeholder: "Например, 150 000",
         },
         {
           id: "incomeBMonthly",
@@ -126,7 +126,7 @@ export function IpotekaVychetCalculatorForm() {
           label: "Доход супруга Б в месяц (до вычета НДФЛ)",
           unit: "₽",
           min: 0,
-          placeholder: "Например, 80000",
+          placeholder: "Например, 80 000",
         },
         {
           id: "splitPercentA",

@@ -157,7 +157,7 @@ export function TrudVsSamozanyatostCalculatorForm() {
           hint: "Одна и та же сумма, которую вы получаете за работу в обоих вариантах",
           unit: "₽",
           min: 0,
-          placeholder: "Например, 150000",
+          placeholder: "Например, 150 000",
         },
         {
           id: "clientType",

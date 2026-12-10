@@ -100,7 +100,7 @@ export function VykhodnoePosobieCalculatorForm() {
             label: "Доход за последние 12 месяцев",
             unit: "₽",
             min: 0,
-            placeholder: "Например, 960000",
+            placeholder: "Например, 960 000",
             hint: "Для упрощённого расчёта среднего месячного заработка",
           },
           {

@@ -126,7 +126,7 @@ export function DekretnyeCalculatorForm() {
             label: `Доход за ${firstYear} и ${secondYear} годы`,
             unit: "₽",
             min: 0,
-            placeholder: "Например, 1800000",
+            placeholder: "Например, 1 800 000",
             hint: "Суммарный доход за 2 календарных года, предшествующих году декрета, с которого платились взносы",
           },
           {

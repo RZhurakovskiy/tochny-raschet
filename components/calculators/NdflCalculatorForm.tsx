@@ -144,7 +144,7 @@ export function NdflCalculatorForm() {
             label: "Доход до вычета налога",
             unit: "₽",
             min: 0,
-            placeholder: "Например, 150000",
+            placeholder: "Например, 150 000",
           },
           {
             id: "period",
@@ -164,7 +164,7 @@ export function NdflCalculatorForm() {
             unit: "₽",
             min: 0,
             required: false,
-            placeholder: "Например, 180000",
+            placeholder: "Например, 180 000",
           },
         ]}
         calculate={calculate}

@@ -5,10 +5,12 @@ import { usePathname } from "next/navigation";
 import { AddToCalendarButton } from "@/components/AddToCalendarButton";
 import { CalculationBreakdown } from "@/components/CalculationBreakdown";
 import { DateField } from "@/components/DateField";
+import { NumberInput } from "@/components/NumberInput";
 import { reachGoal } from "@/lib/analytics";
 import { loadProfile, saveProfileValue, clearProfile, type ProfileValues } from "@/lib/profile";
 import { renderResultCard } from "@/lib/resultCard";
 import { siteConfig } from "@/lib/site-config";
+import { formatNumber } from "@/lib/format";
 
 const RECALCULATE_DEBOUNCE_MS = 250;
 const HISTORY_SAVE_DEBOUNCE_MS = 1500;
@@ -158,6 +160,19 @@ function initialValues(fields: CalculatorField[]): CalculatorValues {
 
 const EMPTY_FIELD_MESSAGE = "Заполните поле";
 
+/** Граница для сообщения об ошибке: «2 000 000 ₽», а не «2000000». */
+function formatLimit(value: number, unit: string | undefined): string {
+  const text = formatNumber(value);
+  return unit ? `${text} ${unit}` : text;
+}
+
+/** «Стоимость жилья и Доход» - перечень пустых полей для подсказки под формой. */
+function listLabels(labels: string[]): string {
+  const quoted = labels.map((label) => `«${label}»`);
+  if (quoted.length === 1) return quoted[0];
+  return `${quoted.slice(0, -1).join(", ")} и ${quoted.at(-1)}`;
+}
+
 function validateFields(fields: CalculatorField[], values: CalculatorValues) {
   const errors: Record<string, string> = {};
   for (const field of fields) {
@@ -171,9 +186,9 @@ function validateFields(fields: CalculatorField[], values: CalculatorValues) {
       if (Number.isNaN(num)) {
         errors[field.id] = "Введите число";
       } else if (field.min !== undefined && num < field.min) {
-        errors[field.id] = `Не меньше ${field.min}`;
+        errors[field.id] = `Не меньше ${formatLimit(field.min, field.unit)}`;
       } else if (field.max !== undefined && num > field.max) {
-        errors[field.id] = `Не больше ${field.max}`;
+        errors[field.id] = `Не больше ${formatLimit(field.max, field.unit)}`;
       }
     } else if (field.type === "date") {
       const raw = values[field.id];
@@ -324,16 +339,22 @@ export function Calculator({
   const lastReachedGoalKey = useRef<string | null>(null);
   const skipNextProfileWrite = useRef(false);
   const urlRestoredFieldIds = useRef<string[]>([]);
+  /** Менял ли посетитель поля после того, как они заполнились из ссылки. */
+  const editedSinceUrlRestore = useRef(false);
 
   const allErrors = validateFields(fields, values);
   // Пустое поле молча блокирует расчёт (allErrors), но не показывается как ошибка ввода -
   // в проекте нет обязательных полей, тревожная красная рамка/текст здесь неуместны.
+  const missingLabels = fields
+    .filter((field) => allErrors[field.id] === EMPTY_FIELD_MESSAGE)
+    .map((field) => field.label);
   const visibleFieldErrors: Record<string, string> = {};
   for (const [id, message] of Object.entries(allErrors)) {
     if (touched[id] && message !== EMPTY_FIELD_MESSAGE) visibleFieldErrors[id] = message;
   }
 
   function updateValue(id: string, value: string | number | boolean) {
+    editedSinceUrlRestore.current = true;
     setValues((prev) => ({ ...prev, [id]: value }));
     setTouched((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
   }
@@ -545,6 +566,9 @@ export function Calculator({
   // а не каждое промежуточное значение при наборе цифр.
   useEffect(() => {
     if (!result || !result.ok) return;
+    // Расчёт, открытый по чужой ссылке, - не ваш: в историю он попадёт, только когда вы
+    // что-нибудь в нём поменяете.
+    if (restoredFromUrl && !editedSinceUrlRestore.current) return;
     const timer = setTimeout(() => {
       const entry: HistoryEntry = {
         id: `${Date.now()}`,
@@ -572,13 +596,18 @@ export function Calculator({
       <div className="max-w-2xl print:max-w-none">
         {prefilledFromProfile && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent-soft bg-accent-soft px-3 py-2 text-sm text-accent-soft-foreground print:hidden">
-            <span>Часть полей заполнена по данным, которые вы вводили в других калькуляторах.</span>
+            <span>
+              Часть полей заполнена по данным, которые вы вводили в других калькуляторах. Они
+              хранятся только в вашем браузере.
+            </span>
+            {/* Кнопка стирает профиль целиком - зарплату, стаж, детей - и на других страницах
+                тоже, поэтому так и называется: «Не использовать» читалось как «только здесь». */}
             <button
               type="button"
               onClick={forgetProfile}
               className="font-medium underline shrink-0"
             >
-              Не использовать
+              Забыть на всём сайте
             </button>
           </div>
         )}
@@ -641,7 +670,7 @@ export function Calculator({
                       return (
                         <label
                           key={option.value}
-                          className={`cursor-pointer rounded-lg border px-3 py-2 text-sm transition-colors ${
+                          className={`cursor-pointer rounded-lg border px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background ${
                             checked
                               ? "border-accent bg-accent text-accent-foreground"
                               : "border-border hover:border-accent"
@@ -679,18 +708,11 @@ export function Calculator({
                 <div className="mt-1.5 flex flex-1 flex-col justify-end">
                   {field.type === "number" ? (
                     <div className="relative">
-                      <input
+                      <NumberInput
                         id={inputId}
-                        type="number"
-                        inputMode="decimal"
-                        min={field.min}
-                        max={field.max}
-                        step={field.step ?? "any"}
                         placeholder={field.placeholder}
-                        value={values[field.id] as number | string}
-                        onChange={(e) =>
-                          updateValue(field.id, e.target.value === "" ? "" : Number(e.target.value))
-                        }
+                        value={values[field.id] as number | ""}
+                        onValueChange={(next) => updateValue(field.id, next)}
                         aria-invalid={Boolean(error)}
                         aria-describedby={error ? errorId : undefined}
                         className={inputClasses + (field.unit ? " pr-12" : "")}
@@ -735,6 +757,14 @@ export function Calculator({
             );
           })}
         </div>
+
+        {/* Пока обязательные поля пусты, результата нет - говорим, чего не хватает, а не молчим.
+            Только после первого ввода: на открытой с нуля странице подсказка была бы лишним шумом. */}
+        {Object.keys(touched).length > 0 && missingLabels.length > 0 && (
+          <p className="mt-6 rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted print:hidden">
+            Чтобы увидеть расчёт, заполните {listLabels(missingLabels)}.
+          </p>
+        )}
 
         {result && (
           <div className="mt-6" aria-live="polite">

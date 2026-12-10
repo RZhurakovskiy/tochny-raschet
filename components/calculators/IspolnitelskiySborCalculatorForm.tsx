@@ -32,7 +32,7 @@ const debtField = {
   label: "Сумма долга по исполнительному документу",
   unit: "₽",
   min: 0,
-  placeholder: "Например, 80000",
+  placeholder: "Например, 80 000",
 };
 
 function moneyCalculate(values: CalculatorValues): CalculationResult {

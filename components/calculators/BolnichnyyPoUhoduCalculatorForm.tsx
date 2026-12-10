@@ -211,7 +211,7 @@ export function BolnichnyyPoUhoduCalculatorForm() {
           label: `Ваш доход за ${firstYear} и ${secondYear} годы`,
           unit: "₽",
           min: 0,
-          placeholder: "Например, 1800000",
+          placeholder: "Например, 1 800 000",
           hint: "Доход родителя/опекуна, ухаживающего за ребёнком, за 2 календарных года, предшествующих году болезни",
         },
         {

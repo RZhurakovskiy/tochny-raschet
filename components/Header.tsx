@@ -22,7 +22,6 @@ export function Header() {
             <Logo />
           </Link>
           <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
-            <MobileNav items={items} />
             <Link
               href="/moi-raschety"
               className="hidden shrink-0 rounded-md px-3 py-2 text-sm hover:bg-accent-soft hover:text-accent-soft-foreground sm:block"
@@ -36,6 +35,8 @@ export function Header() {
               Статьи
             </Link>
             <ThemeToggle />
+            {/* Гамбургер - последним, у правого края: там его ищут на телефоне. */}
+            <MobileNav items={items} />
           </div>
         </div>
         <div className="lg:mt-2">
