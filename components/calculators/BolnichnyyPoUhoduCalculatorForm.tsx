@@ -17,6 +17,7 @@ import {
 import { useRates } from "@/components/RatesProvider";
 import type { YearRates } from "@/lib/calculators/rates";
 import { formatCurrency } from "@/lib/format";
+import { CHILD_CARE_SICK_LEAVE_AUDIT } from "@/lib/calculators/audit-reasons";
 
 const FLAT_NDFL_RATE = 0.13;
 const SDZ_LAW_HREF =
@@ -180,6 +181,7 @@ function calculate(values: CalculatorValues, rates: YearRates): CalculationResul
   return {
     ok: true,
     lines,
+    audit: { expected: net, ...CHILD_CARE_SICK_LEAVE_AUDIT },
     breakdown: buildBreakdown(income2Years, childAge, childCareResult, rates),
   };
 }

@@ -6,6 +6,7 @@ import { AddToCalendarButton } from "@/components/AddToCalendarButton";
 import { CalculationBreakdown } from "@/components/CalculationBreakdown";
 import { DateField } from "@/components/DateField";
 import { NumberInput } from "@/components/NumberInput";
+import { PaymentAuditBlock, type PaymentAudit } from "@/components/PaymentAuditBlock";
 import { reachGoal } from "@/lib/analytics";
 import { loadProfile, saveProfileValue, clearProfile, type ProfileValues } from "@/lib/profile";
 import { renderResultCard } from "@/lib/resultCard";
@@ -107,6 +108,8 @@ export type CalculationResult =
       lines: ResultLine[];
       breakdown?: BreakdownStep[];
       calendarReminder?: CalendarReminder;
+      /** Сверка «сколько заплатили / сколько положено» - для калькуляторов выплат. */
+      audit?: PaymentAudit;
     }
   | { ok: false; error: string };
 
@@ -847,6 +850,7 @@ export function Calculator({
                 {result.calendarReminder && <AddToCalendarButton {...result.calendarReminder} />}
               </div>
             )}
+            {result.ok && result.audit && <PaymentAuditBlock {...result.audit} />}
           </div>
         )}
 

@@ -12,6 +12,7 @@ import { calculateVacationCompensation } from "@/lib/calculators/kompensaciya-ot
 import { calculateFullMonthsBetweenDates } from "@/lib/calculators/date-utils";
 import { calculateSeveranceBenefit } from "@/lib/calculators/vykhodnoe-posobie";
 import { formatCurrency, formatNumber } from "@/lib/format";
+import { DISMISSAL_AUDIT, SEVERANCE_DISMISSAL_AUDIT } from "@/lib/calculators/audit-reasons";
 
 /** Общие шаги "компенсация за отпуск" - переиспользуются в обоих вариантах calculate() ниже. */
 function compensationBreakdown(
@@ -123,6 +124,7 @@ function calculateCompensationOnly(values: CalculatorValues): CalculationResult 
         emphasis: true,
       },
     ],
+    audit: { expected: net, ...DISMISSAL_AUDIT },
     breakdown: compensationBreakdown(fullMonths, days, sdz, gross, ndfl, net),
   };
 }
@@ -194,6 +196,7 @@ function calculateWithSeverance(values: CalculatorValues): CalculationResult {
         emphasis: true,
       },
     ],
+    audit: { expected: totalNet, ...SEVERANCE_DISMISSAL_AUDIT },
     breakdown: [
       ...compensationBreakdown(
         fullMonths,

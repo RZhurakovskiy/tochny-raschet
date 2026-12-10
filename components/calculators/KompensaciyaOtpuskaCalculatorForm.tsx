@@ -11,6 +11,7 @@ import {
   VACATION_DAYS_PER_MONTH,
 } from "@/lib/calculators/kompensaciya-otpuska";
 import { formatCurrency, formatNumber } from "@/lib/format";
+import { VACATION_COMPENSATION_AUDIT } from "@/lib/calculators/audit-reasons";
 
 const FLAT_NDFL_RATE = 0.13;
 
@@ -95,6 +96,7 @@ function calculate(values: CalculatorValues): CalculationResult {
       },
       { label: "Компенсация на руки", value: formatCurrency(net), emphasis: true },
     ],
+    audit: { expected: net, ...VACATION_COMPENSATION_AUDIT },
     breakdown: buildBreakdown(fullMonths, usedDays, days, sdz, gross),
   };
 }

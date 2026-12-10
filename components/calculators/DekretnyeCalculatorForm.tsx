@@ -12,6 +12,7 @@ import { calculateMaternityBenefit, type MaternityLeaveType } from "@/lib/calcul
 import { useRates } from "@/components/RatesProvider";
 import type { YearRates } from "@/lib/calculators/rates";
 import { formatCurrency } from "@/lib/format";
+import { MATERNITY_AUDIT } from "@/lib/calculators/audit-reasons";
 
 const SDZ_LAW_HREF =
   "https://www.consultant.ru/document/cons_doc_LAW_64871/577325721f414027e15ab7d9aac146e82cffa46f/";
@@ -91,6 +92,7 @@ function calculate(values: CalculatorValues, rates: YearRates): CalculationResul
   return {
     ok: true,
     lines,
+    audit: { expected: benefit, ...MATERNITY_AUDIT },
     breakdown: buildBreakdown(
       income2Years,
       rawSdz,

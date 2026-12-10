@@ -9,6 +9,7 @@ import {
 import { VykhodnoePosobieWhatIfSlider } from "@/components/calculators/VykhodnoePosobieWhatIfSlider";
 import { calculateSeveranceBenefit } from "@/lib/calculators/vykhodnoe-posobie";
 import { formatCurrency } from "@/lib/format";
+import { SEVERANCE_AUDIT } from "@/lib/calculators/audit-reasons";
 
 /** Пошаговый разбор того же расчёта, что и в calculate() - для блока "Показать расчёт по шагам". */
 function buildBreakdown(
@@ -76,6 +77,7 @@ function calculate(values: CalculatorValues): CalculationResult {
         emphasis: true,
       },
     ],
+    audit: { expected: benefit, ...SEVERANCE_AUDIT },
     breakdown: buildBreakdown(income12Months, avgMonthlyIncome, monthsPaid, benefit),
   };
 }

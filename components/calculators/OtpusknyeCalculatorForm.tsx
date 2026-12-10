@@ -15,6 +15,7 @@ import {
 import type { CalendarReminder } from "@/components/Calculator";
 import { addDays } from "@/lib/calculators/date-utils";
 import { formatCurrency, formatNumber } from "@/lib/format";
+import { VACATION_PAY_AUDIT } from "@/lib/calculators/audit-reasons";
 
 const POSTANOVLENIE_540_HREF = "https://www.consultant.ru/document/cons_doc_LAW_504093/";
 
@@ -118,6 +119,7 @@ function simpleCalculate(values: CalculatorValues): CalculationResult {
   return {
     ok: true,
     lines: payoutLines(sdz, gross),
+    audit: { expected: net, ...VACATION_PAY_AUDIT },
     breakdown: payoutBreakdown(sdz, gross, days, {
       label: "Среднедневной заработок",
       formula: `${formatCurrency(income)} / 12 / 29,3`,
@@ -160,6 +162,7 @@ function preciseCalculate(values: CalculatorValues): CalculationResult {
         hint: "29,3 × полных месяцев + 29,3 ⁄ календарных дней месяца × отработанных дней неполного месяца",
       },
     ]),
+    audit: { expected: net, ...VACATION_PAY_AUDIT },
     breakdown: payoutBreakdown(sdz, gross, days, {
       label: "Среднедневной заработок",
       formula: `${formatCurrency(income)} / ${formatNumber(periodDays)} дн.`,

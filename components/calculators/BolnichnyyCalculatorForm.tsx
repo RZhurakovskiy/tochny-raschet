@@ -12,6 +12,7 @@ import { calculateSickLeaveBenefit, type SickLeaveCalculation } from "@/lib/calc
 import { useRates } from "@/components/RatesProvider";
 import type { YearRates } from "@/lib/calculators/rates";
 import { formatCurrency } from "@/lib/format";
+import { SICK_LEAVE_AUDIT } from "@/lib/calculators/audit-reasons";
 
 const FLAT_NDFL_RATE = 0.13;
 const SDZ_LAW_HREF =
@@ -101,7 +102,12 @@ function calculate(values: CalculatorValues, rates: YearRates): CalculationResul
   lines.push({ label: "НДФЛ (13%)", value: formatCurrency(ndfl) });
   lines.push({ label: "Пособие на руки", value: formatCurrency(net), emphasis: true });
 
-  return { ok: true, lines, breakdown: buildBreakdown(income2Years, days, sickLeaveResult, rates) };
+  return {
+    ok: true,
+    lines,
+    audit: { expected: net, ...SICK_LEAVE_AUDIT },
+    breakdown: buildBreakdown(income2Years, days, sickLeaveResult, rates),
+  };
 }
 
 export function BolnichnyyCalculatorForm() {
