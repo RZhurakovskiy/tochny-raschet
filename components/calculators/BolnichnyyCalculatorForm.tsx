@@ -9,6 +9,8 @@ import {
 } from "@/components/Calculator";
 import { BolnichnyyWhatIfSlider } from "@/components/calculators/BolnichnyyWhatIfSlider";
 import { calculateSickLeaveBenefit, type SickLeaveCalculation } from "@/lib/calculators/bolnichnyy";
+import { useRates } from "@/components/RatesProvider";
+import type { YearRates } from "@/lib/calculators/rates";
 import { formatCurrency } from "@/lib/format";
 
 const FLAT_NDFL_RATE = 0.13;
@@ -20,6 +22,7 @@ function buildBreakdown(
   income2Years: number,
   days: number,
   result: SickLeaveCalculation,
+  rates: YearRates,
 ): BreakdownStep[] {
   const { rawSdz, sdz, cappedByMax, raisedToMin, rate, benefit } = result;
   const ndfl = benefit * FLAT_NDFL_RATE;
@@ -31,7 +34,7 @@ function buildBreakdown(
       formula: `${formatCurrency(income2Years)} / 730`,
       result: formatCurrency(rawSdz),
       note: cappedByMax
-        ? `Выше максимума 2026 года - в расчёт идёт ${formatCurrency(sdz)}`
+        ? `Выше максимума ${rates.year} года - в расчёт идёт ${formatCurrency(sdz)}`
         : raisedToMin
           ? `Ниже минимума из МРОТ - в расчёт идёт ${formatCurrency(sdz)}`
           : undefined,
@@ -60,7 +63,7 @@ function buildBreakdown(
   return steps;
 }
 
-function calculate(values: CalculatorValues): CalculationResult {
+function calculate(values: CalculatorValues, rates: YearRates): CalculationResult {
   const income2Years = Number(values.income2Years);
   const insuranceYears = Number(values.insuranceYears);
   const days = Number(values.days);
@@ -68,7 +71,7 @@ function calculate(values: CalculatorValues): CalculationResult {
   if (income2Years < 0) return { ok: false, error: "Доход не может быть отрицательным" };
   if (days <= 0) return { ok: false, error: "Количество дней больничного должно быть больше нуля" };
 
-  const sickLeaveResult = calculateSickLeaveBenefit(income2Years, insuranceYears, days);
+  const sickLeaveResult = calculateSickLeaveBenefit(income2Years, insuranceYears, days, rates);
   const { rawSdz, sdz, cappedByMax, raisedToMin, rate, benefit } = sickLeaveResult;
 
   const lines: ResultLine[] = [];
@@ -77,13 +80,13 @@ function calculate(values: CalculatorValues): CalculationResult {
     lines.push({
       label: "Среднедневной заработок",
       value: formatCurrency(sdz),
-      hint: `Расчётный СДЗ ${formatCurrency(rawSdz)} превышает максимум 2026 года - использован потолок`,
+      hint: `Расчётный СДЗ ${formatCurrency(rawSdz)} превышает максимум ${rates.year} года - использован потолок`,
     });
   } else if (raisedToMin) {
     lines.push({
       label: "Среднедневной заработок",
       value: formatCurrency(sdz),
-      hint: `Расчётный СДЗ ${formatCurrency(rawSdz)} ниже минимума из МРОТ - использован минимум 2026 года`,
+      hint: `Расчётный СДЗ ${formatCurrency(rawSdz)} ниже минимума из МРОТ - использован минимум ${rates.year} года`,
     });
   } else {
     lines.push({ label: "Среднедневной заработок", value: formatCurrency(sdz) });
@@ -98,10 +101,12 @@ function calculate(values: CalculatorValues): CalculationResult {
   lines.push({ label: "НДФЛ (13%)", value: formatCurrency(ndfl) });
   lines.push({ label: "Пособие на руки", value: formatCurrency(net), emphasis: true });
 
-  return { ok: true, lines, breakdown: buildBreakdown(income2Years, days, sickLeaveResult) };
+  return { ok: true, lines, breakdown: buildBreakdown(income2Years, days, sickLeaveResult, rates) };
 }
 
 export function BolnichnyyCalculatorForm() {
+  const rates = useRates();
+  const [firstYear, secondYear] = rates.sdzIncomeYears;
   return (
     <>
       <Calculator
@@ -124,7 +129,7 @@ export function BolnichnyyCalculatorForm() {
           {
             id: "income2Years",
             type: "number",
-            label: "Доход за 2024 и 2025 годы",
+            label: `Доход за ${firstYear} и ${secondYear} годы`,
             unit: "₽",
             min: 0,
             placeholder: "Например, 1800000",
@@ -149,7 +154,7 @@ export function BolnichnyyCalculatorForm() {
             placeholder: "Например, 7",
           },
         ]}
-        calculate={calculate}
+        calculate={(values) => calculate(values, rates)}
       />
       <BolnichnyyWhatIfSlider />
     </>

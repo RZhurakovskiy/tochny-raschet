@@ -7,15 +7,18 @@ import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { KompensaciyaOtpuskaCalculatorForm } from "@/components/calculators/KompensaciyaOtpuskaCalculatorForm";
 import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getRatesYear } from "@/lib/calculators/rates";
 
 const calculator = getCalculatorBySlug("kompensaciya-otpuska")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Компенсация при увольнении 2026 - калькулятор неиспользованного отпуска",
-  description:
-    "Рассчитайте компенсацию за неиспользованный отпуск при увольнении онлайн в 2026 году: дни компенсации, средний заработок и сумма с учётом НДФЛ.",
-  path: "/kompensaciya-otpuska",
-});
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Компенсация при увольнении ${year} - калькулятор неиспользованного отпуска`,
+    description: `Рассчитайте компенсацию за неиспользованный отпуск при увольнении онлайн в ${year} году: дни компенсации, средний заработок и сумма с учётом НДФЛ.`,
+    path: "/kompensaciya-otpuska",
+  });
+}
 
 export default function KompensaciyaOtpuskaPage() {
   return (

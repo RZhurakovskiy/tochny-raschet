@@ -2,9 +2,9 @@ import { calculateAnnualNdfl } from "@/lib/calculators/ndfl";
 import {
   NPD_RATE_FROM_INDIVIDUALS,
   NPD_RATE_FROM_BUSINESSES,
-  VOLUNTARY_PENSION_CONTRIBUTION_ANNUAL_2026,
   SICK_LEAVE_INSURANCE_MONTHLY_CONTRIBUTION_2026,
 } from "@/lib/calculators/constants";
+import type { YearRates } from "@/lib/calculators/rates";
 
 export type NpdClientType = "individuals" | "businesses";
 export type SickLeaveInsuredSum = "low" | "high";
@@ -33,6 +33,7 @@ export function calculateTrudVsSamozanyatost(
   monthlyIncome: number,
   clientType: NpdClientType,
   sickLeaveInsuredSum: SickLeaveInsuredSum,
+  rates: YearRates,
 ): TrudVsSamozanyatostCalculation {
   const annualIncome = monthlyIncome * 12;
   const { totalTax: employmentAnnualTax, netAnnualIncome } = calculateAnnualNdfl(annualIncome);
@@ -44,7 +45,7 @@ export function calculateTrudVsSamozanyatost(
   const selfEmployedTaxMonthly = monthlyIncome * npdRate;
   const selfEmployedNetMonthly = monthlyIncome - selfEmployedTaxMonthly;
 
-  const monthlyPensionContribution = VOLUNTARY_PENSION_CONTRIBUTION_ANNUAL_2026 / 12;
+  const monthlyPensionContribution = rates.voluntaryPensionAnnual / 12;
   const monthlySickLeaveContribution =
     SICK_LEAVE_INSURANCE_MONTHLY_CONTRIBUTION_2026[sickLeaveInsuredSum];
   const selfEmployedNetWithParityMonthly =

@@ -8,6 +8,7 @@ export function BugReportButton() {
   const [open, setOpen] = useState(false);
   const [description, setDescription] = useState("");
   const [contactEmail, setContactEmail] = useState("");
+  const [website, setWebsite] = useState("");
   const [state, setState] = useState<SubmitState>("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -32,6 +33,7 @@ export function BugReportButton() {
       setErrorMessage("");
       setDescription("");
       setContactEmail("");
+      setWebsite("");
     }, 200);
   }
 
@@ -50,12 +52,14 @@ export function BugReportButton() {
           description,
           pageUrl: window.location.href,
           contactEmail: contactEmail || undefined,
+          website,
         }),
       });
-      const data = await response.json();
       if (!response.ok) {
+        // Ответ с ошибкой не всегда JSON (например, страница ошибки хостинга) - не падаем на разборе.
+        const data = (await response.json().catch(() => null)) as { error?: string } | null;
         setState("error");
-        setErrorMessage(data.error ?? "Не удалось отправить - попробуйте позже");
+        setErrorMessage(data?.error ?? "Не удалось отправить - попробуйте позже");
         return;
       }
       setState("success");
@@ -152,6 +156,7 @@ export function BugReportButton() {
                   id="bug-report-description"
                   required
                   minLength={10}
+                  maxLength={5000}
                   rows={4}
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
@@ -165,10 +170,23 @@ export function BugReportButton() {
                 <input
                   id="bug-report-email"
                   type="email"
+                  maxLength={254}
                   value={contactEmail}
                   onChange={(event) => setContactEmail(event.target.value)}
                   placeholder="Если нужен ответ"
                   className="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent-soft"
+                />
+
+                {/* Поле-ловушка для ботов: скрыто от людей и от скринридеров, см. app/api/bug-report. */}
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  value={website}
+                  onChange={(event) => setWebsite(event.target.value)}
+                  className="absolute -left-[9999px] h-px w-px opacity-0"
                 />
 
                 {state === "error" && (

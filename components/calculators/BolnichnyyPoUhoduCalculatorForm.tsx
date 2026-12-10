@@ -14,6 +14,8 @@ import {
   type ChildCareSickLeaveCalculation,
   type TreatmentSetting,
 } from "@/lib/calculators/bolnichnyy-po-uhodu";
+import { useRates } from "@/components/RatesProvider";
+import type { YearRates } from "@/lib/calculators/rates";
 import { formatCurrency } from "@/lib/format";
 
 const FLAT_NDFL_RATE = 0.13;
@@ -25,6 +27,7 @@ function buildBreakdown(
   income2Years: number,
   childAge: ChildAgeGroup,
   result: ChildCareSickLeaveCalculation,
+  rates: YearRates,
 ): BreakdownStep[] {
   const { rawSdz, sdz, cappedByMax, raisedToMin, rate, fullRateDays, reducedRateDays, benefit } =
     result;
@@ -37,7 +40,7 @@ function buildBreakdown(
       formula: `${formatCurrency(income2Years)} / 730`,
       result: formatCurrency(rawSdz),
       note: cappedByMax
-        ? `Выше максимума 2026 года - в расчёт идёт ${formatCurrency(sdz)}`
+        ? `Выше максимума ${rates.year} года - в расчёт идёт ${formatCurrency(sdz)}`
         : raisedToMin
           ? `Ниже минимума из МРОТ - в расчёт идёт ${formatCurrency(sdz)}`
           : undefined,
@@ -95,7 +98,7 @@ function buildBreakdown(
   return steps;
 }
 
-function calculate(values: CalculatorValues): CalculationResult {
+function calculate(values: CalculatorValues, rates: YearRates): CalculationResult {
   const income2Years = Number(values.income2Years);
   const insuranceYears = Number(values.insuranceYears);
   const days = Number(values.days);
@@ -118,6 +121,7 @@ function calculate(values: CalculatorValues): CalculationResult {
     days,
     childAge,
     treatmentSetting,
+    rates,
   );
   const { rawSdz, sdz, cappedByMax, raisedToMin, rate, fullRateDays, reducedRateDays, benefit } =
     childCareResult;
@@ -128,13 +132,13 @@ function calculate(values: CalculatorValues): CalculationResult {
     lines.push({
       label: "Среднедневной заработок",
       value: formatCurrency(sdz),
-      hint: `Расчётный СДЗ ${formatCurrency(rawSdz)} превышает максимум 2026 года - использован потолок`,
+      hint: `Расчётный СДЗ ${formatCurrency(rawSdz)} превышает максимум ${rates.year} года - использован потолок`,
     });
   } else if (raisedToMin) {
     lines.push({
       label: "Среднедневной заработок",
       value: formatCurrency(sdz),
-      hint: `Расчётный СДЗ ${formatCurrency(rawSdz)} ниже минимума из МРОТ - использован минимум 2026 года`,
+      hint: `Расчётный СДЗ ${formatCurrency(rawSdz)} ниже минимума из МРОТ - использован минимум ${rates.year} года`,
     });
   } else {
     lines.push({ label: "Среднедневной заработок", value: formatCurrency(sdz) });
@@ -173,10 +177,16 @@ function calculate(values: CalculatorValues): CalculationResult {
   lines.push({ label: "НДФЛ (13%)", value: formatCurrency(ndfl) });
   lines.push({ label: "Пособие на руки", value: formatCurrency(net), emphasis: true });
 
-  return { ok: true, lines, breakdown: buildBreakdown(income2Years, childAge, childCareResult) };
+  return {
+    ok: true,
+    lines,
+    breakdown: buildBreakdown(income2Years, childAge, childCareResult, rates),
+  };
 }
 
 export function BolnichnyyPoUhoduCalculatorForm() {
+  const rates = useRates();
+  const [firstYear, secondYear] = rates.sdzIncomeYears;
   return (
     <Calculator
       resultCardTitle="Больничный по уходу за ребёнком"
@@ -198,7 +208,7 @@ export function BolnichnyyPoUhoduCalculatorForm() {
         {
           id: "income2Years",
           type: "number",
-          label: "Ваш доход за 2024 и 2025 годы",
+          label: `Ваш доход за ${firstYear} и ${secondYear} годы`,
           unit: "₽",
           min: 0,
           placeholder: "Например, 1800000",
@@ -246,7 +256,7 @@ export function BolnichnyyPoUhoduCalculatorForm() {
           placeholder: "Например, 5",
         },
       ]}
-      calculate={calculate}
+      calculate={(values) => calculate(values, rates)}
     />
   );
 }

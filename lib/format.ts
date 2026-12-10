@@ -16,6 +16,16 @@ export function formatNumber(value: number): string {
   return numberFormatter.format(value);
 }
 
+const kopecksFormatter = new Intl.NumberFormat("ru-RU", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** Сумма с копейками всегда в два знака: 6 827,40 (а не 6 827,4). */
+export function formatKopecks(value: number): string {
+  return kopecksFormatter.format(value);
+}
+
 const dateFormatter = new Intl.DateTimeFormat("ru-RU", { dateStyle: "long" });
 
 /** Форматирует дату из ISO-строки ("2026-08-24") в человекочитаемый вид ("24 августа 2026 г."). */

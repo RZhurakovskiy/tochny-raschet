@@ -21,6 +21,8 @@ import {
   type ChildDeductionCalculation,
 } from "@/lib/calculators/detskie-vychety";
 import { calculateFullMonthsBetweenDates, addDays, addMonths } from "@/lib/calculators/date-utils";
+import { useRates } from "@/components/RatesProvider";
+import type { YearRates } from "@/lib/calculators/rates";
 import { formatCurrency } from "@/lib/format";
 
 const MONTHS_PER_2_YEARS = 24;
@@ -37,6 +39,7 @@ function buildBreakdown(
   childCareMonths: number,
   childCareTotal: number,
   deduction: ChildDeductionCalculation,
+  rates: YearRates,
 ): BreakdownStep[] {
   return [
     {
@@ -44,7 +47,7 @@ function buildBreakdown(
       formula: `${formatCurrency(income2Years)} / 730`,
       result: formatCurrency(maternity.rawSdz),
       note: maternity.cappedByMax
-        ? `Выше максимума 2026 года - в расчёт идёт ${formatCurrency(maternity.sdz)}`
+        ? `Выше максимума ${rates.year} года - в расчёт идёт ${formatCurrency(maternity.sdz)}`
         : maternity.raisedToMin
           ? `Ниже минимума из МРОТ - в расчёт идёт ${formatCurrency(maternity.sdz)}`
           : undefined,
@@ -63,9 +66,9 @@ function buildBreakdown(
       formula: `${formatCurrency(income2Years)} / 730 × 30,4 × 40%`,
       result: formatCurrency(childCare.rawMonthlyAllowance),
       note: childCare.cappedByMax
-        ? `Выше максимума 2026 года - в расчёт идёт ${formatCurrency(childCare.monthlyAllowance)}`
+        ? `Выше максимума ${rates.year} года - в расчёт идёт ${formatCurrency(childCare.monthlyAllowance)}`
         : childCare.raisedToMin
-          ? `Ниже минимума 2026 года - в расчёт идёт ${formatCurrency(childCare.monthlyAllowance)}`
+          ? `Ниже минимума ${rates.year} года - в расчёт идёт ${formatCurrency(childCare.monthlyAllowance)}`
           : undefined,
     },
     {
@@ -89,7 +92,7 @@ function buildBreakdown(
   ];
 }
 
-function calculate(values: CalculatorValues): CalculationResult {
+function calculate(values: CalculatorValues, rates: YearRates): CalculationResult {
   const birthDate = new Date(String(values.birthDate));
   const monthlySalary = Number(values.monthlySalary);
   const leaveType = values.leaveType as MaternityLeaveType;
@@ -104,8 +107,8 @@ function calculate(values: CalculatorValues): CalculationResult {
 
   const income2Years = monthlySalary * MONTHS_PER_2_YEARS;
 
-  const maternity = calculateMaternityBenefit(income2Years, leaveType);
-  const childCare = calculateChildCareAllowance(income2Years);
+  const maternity = calculateMaternityBenefit(income2Years, leaveType, rates);
+  const childCare = calculateChildCareAllowance(income2Years, rates);
   const deduction = calculateChildDeductionSavings(
     monthlySalary,
     childrenCount,
@@ -126,9 +129,9 @@ function calculate(values: CalculatorValues): CalculationResult {
         label: "Декретные - среднедневной заработок",
         value: formatCurrency(maternity.sdz),
         hint: maternity.cappedByMax
-          ? "Расчётный СДЗ выше максимума 2026 года - использован потолок"
+          ? `Расчётный СДЗ выше максимума ${rates.year} года - использован потолок`
           : maternity.raisedToMin
-            ? "Расчётный СДЗ ниже минимума из МРОТ - использован минимум 2026 года"
+            ? `Расчётный СДЗ ниже минимума из МРОТ - использован минимум ${rates.year} года`
             : undefined,
       },
       {
@@ -140,9 +143,9 @@ function calculate(values: CalculatorValues): CalculationResult {
         label: "Уход за ребёнком - пособие в месяц",
         value: formatCurrency(childCare.monthlyAllowance),
         hint: childCare.cappedByMax
-          ? "Выше максимума 2026 года - использован потолок 83 021,18 ₽"
+          ? `Выше максимума ${rates.year} года - использован потолок ${formatCurrency(rates.maxChildCareAllowance)}`
           : childCare.raisedToMin
-            ? "Ниже минимума 2026 года - использован минимум 10 837,20 ₽"
+            ? `Ниже минимума ${rates.year} года - использован минимум ${formatCurrency(rates.minChildCareAllowance)}`
             : "40% среднего заработка",
       },
       {
@@ -173,11 +176,13 @@ function calculate(values: CalculatorValues): CalculationResult {
       childCareMonths,
       childCareTotal,
       deduction,
+      rates,
     ),
   };
 }
 
 export function DekretIVychetyScenarioForm() {
+  const rates = useRates();
   return (
     <Calculator
       resultCardTitle="Выплаты в декрете"
@@ -246,7 +251,7 @@ export function DekretIVychetyScenarioForm() {
             "Вычет в двойном размере (единственный родитель или отказ второго родителя в вашу пользу)",
         },
       ]}
-      calculate={calculate}
+      calculate={(values) => calculate(values, rates)}
     />
   );
 }

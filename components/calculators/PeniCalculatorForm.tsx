@@ -13,7 +13,8 @@ import {
   calculateUtilityPenalty,
   type UtilityPenaltyCalculation,
 } from "@/lib/calculators/peni";
-import { CBR_KEY_RATE_2026, UTILITY_PENALTY_KEY_RATE_CAP } from "@/lib/calculators/constants";
+import { CBR_KEY_RATE_2026 } from "@/lib/calculators/constants";
+import { useRates } from "@/components/RatesProvider";
 import { formatCurrency } from "@/lib/format";
 
 /** Пошаговый разбор пени по ЖКХ - для блока "Показать расчёт по шагам" (налоговый режим проще, без него). */
@@ -68,7 +69,7 @@ function buildUtilityBreakdown(debt: number, result: UtilityPenaltyCalculation):
 
 // Math.round убирает погрешность плавающей точки (0.14 * 100 === 14.000000000000002 в JS).
 const DEFAULT_KEY_RATE_PERCENT = Math.round(CBR_KEY_RATE_2026 * 10000) / 100;
-const UTILITY_CAP_PERCENT = Math.round(UTILITY_PENALTY_KEY_RATE_CAP * 10000) / 100;
+const toPercent = (rate: number) => Math.round(rate * 10000) / 100;
 
 const rateField = {
   id: "keyRatePercent",
@@ -123,7 +124,7 @@ function taxCalculate(values: CalculatorValues): CalculationResult {
   };
 }
 
-function utilityCalculate(values: CalculatorValues): CalculationResult {
+function utilityCalculate(values: CalculatorValues, cap: number | null): CalculationResult {
   const debt = Number(values.debt);
   const days = Number(values.days);
   const keyRate = Number(values.keyRatePercent) / 100;
@@ -144,7 +145,7 @@ function utilityCalculate(values: CalculatorValues): CalculationResult {
     };
   }
 
-  const utilityResult = calculateUtilityPenalty(debt, days, keyRate);
+  const utilityResult = calculateUtilityPenalty(debt, days, keyRate, cap);
   const {
     daysAtOneThreeHundredth,
     daysAtOneHundredThirtieth,
@@ -159,9 +160,12 @@ function utilityCalculate(values: CalculatorValues): CalculationResult {
     {
       label: "Ставка для расчёта ЖКХ",
       value: `${(effectiveKeyRate * 100).toFixed(2)}%`,
-      hint: rateCapped
-        ? `До 01.01.2027 по ПП РФ № 329 берётся min(ставка ЦБ, ${UTILITY_CAP_PERCENT}%)`
-        : "Потолок 9,5% не сработал — введённая ставка ниже или равна 9,5%",
+      hint:
+        cap === null
+          ? "Потолок 9,5% по ПП РФ № 329 действовал до 01.01.2027 - теперь берётся ставка ЦБ без ограничения"
+          : rateCapped
+            ? `До 01.01.2027 по ПП РФ № 329 берётся min(ставка ЦБ, ${toPercent(cap)}%)`
+            : `Потолок ${toPercent(cap)}% не сработал — введённая ставка ниже или равна ему`,
     },
     { label: "Дней без пени (1–30)", value: `${Math.min(days, 30)} дн.` },
     {
@@ -185,6 +189,7 @@ function utilityCalculate(values: CalculatorValues): CalculationResult {
 }
 
 export function PeniCalculatorForm() {
+  const rates = useRates();
   const [mode, setMode] = useState<"tax" | "utility">("tax");
   const isFirstRender = useRef(true);
 
@@ -252,7 +257,7 @@ export function PeniCalculatorForm() {
           historyId="utility"
           resultCardTitle="Пеня по ЖКХ"
           fields={[debtField, daysField, rateField]}
-          calculate={utilityCalculate}
+          calculate={(values) => utilityCalculate(values, rates.utilityPenaltyKeyRateCap)}
         />
       )}
     </div>

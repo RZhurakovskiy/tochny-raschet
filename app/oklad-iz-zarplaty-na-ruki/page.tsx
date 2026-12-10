@@ -7,17 +7,22 @@ import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { OkladIzZarplatyCalculatorForm } from "@/components/calculators/OkladIzZarplatyCalculatorForm";
 import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getRatesYear } from "@/lib/calculators/rates";
 
 const calculator = getCalculatorBySlug("oklad-iz-zarplaty-na-ruki")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Калькулятор оклада по зарплате на руки 2026 - какой оклад просить",
-  description:
-    "Бесплатный калькулятор: введите желаемую сумму на руки и узнайте, какой оклад до вычета НДФЛ нужно просить у работодателя.",
-  path: "/oklad-iz-zarplaty-na-ruki",
-});
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Калькулятор оклада по зарплате на руки ${year} - какой оклад просить`,
+    description:
+      "Бесплатный калькулятор: введите желаемую сумму на руки и узнайте, какой оклад до вычета НДФЛ нужно просить у работодателя.",
+    path: "/oklad-iz-zarplaty-na-ruki",
+  });
+}
 
 export default function OkladIzZarplatyNaRukiPage() {
+  const year = getRatesYear();
   return (
     <CalculatorPageLayout
       calculator={calculator}
@@ -58,7 +63,7 @@ export default function OkladIzZarplatyNaRukiPage() {
               Обычно калькулятор НДФЛ считает «вперёд»: вы знаете оклад - он показывает сумму на
               руки. Этот калькулятор решает обратную задачу: вы знаете, сколько хотите получать на
               руки, а он находит нужный оклад до вычета налога, используя ту же прогрессивную шкалу
-              НДФЛ 2026 года (
+              НДФЛ {year} года (
               <LawLink href="https://pravo.ppt.ru/kodeks/nk/st-224">ст. 224 НК РФ</LawLink>), что и{" "}
               <Link href="/ndfl">обычный калькулятор НДФЛ</Link>. Подробное описание самой шкалы и
               ставок - на странице калькулятора НДФЛ, здесь она используется в обратную сторону.

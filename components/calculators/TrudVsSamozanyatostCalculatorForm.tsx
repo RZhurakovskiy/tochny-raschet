@@ -13,6 +13,8 @@ import {
   type SickLeaveInsuredSum,
   type TrudVsSamozanyatostCalculation,
 } from "@/lib/calculators/trud-vs-samozanyatost";
+import { useRates } from "@/components/RatesProvider";
+import type { YearRates } from "@/lib/calculators/rates";
 import { formatCurrency } from "@/lib/format";
 
 const NPD_LAW_HREF = "https://www.consultant.ru/document/cons_doc_LAW_311977/";
@@ -71,7 +73,7 @@ function buildBreakdown(
   ];
 }
 
-function calculate(values: CalculatorValues): CalculationResult {
+function calculate(values: CalculatorValues, rates: YearRates): CalculationResult {
   const monthlyIncome = Number(values.monthlyIncome);
   const clientType = values.clientType as NpdClientType;
   const sickLeaveInsuredSum = values.sickLeaveInsuredSum as SickLeaveInsuredSum;
@@ -84,6 +86,7 @@ function calculate(values: CalculatorValues): CalculationResult {
     monthlyIncome,
     clientType,
     sickLeaveInsuredSum,
+    rates,
   );
   const {
     npdRate,
@@ -134,6 +137,7 @@ function calculate(values: CalculatorValues): CalculationResult {
 }
 
 export function TrudVsSamozanyatostCalculatorForm() {
+  const rates = useRates();
   return (
     <Calculator
       resultCardTitle="Трудовой договор vs самозанятость"
@@ -177,7 +181,7 @@ export function TrudVsSamozanyatostCalculatorForm() {
           defaultValue: "low",
         },
       ]}
-      calculate={calculate}
+      calculate={(values) => calculate(values, rates)}
     />
   );
 }

@@ -7,15 +7,19 @@ import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { ShtrafGibddCalculatorForm } from "@/components/calculators/ShtrafGibddCalculatorForm";
 import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getRatesYear } from "@/lib/calculators/rates";
 
 const calculator = getCalculatorBySlug("shtraf-gibdd")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Калькулятор штрафа ГИБДД со скидкой 25% (а не 50%) в 2026 году",
-  description:
-    "Бесплатный калькулятор штрафа ГИБДД со скидкой: с 2025 года скидка 25% на 30 дней вместо прежних 50% на 20 дней. Проверьте сумму и срок.",
-  path: "/shtraf-gibdd",
-});
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Калькулятор штрафа ГИБДД со скидкой 25% (а не 50%) в ${year} году`,
+    description:
+      "Бесплатный калькулятор штрафа ГИБДД со скидкой: с 2025 года скидка 25% на 30 дней вместо прежних 50% на 20 дней. Проверьте сумму и срок.",
+    path: "/shtraf-gibdd",
+  });
+}
 
 export default function ShtrafGibddPage() {
   return (
@@ -28,7 +32,7 @@ export default function ShtrafGibddPage() {
         {
           question: "Скидка правда уже не 50%, а 25%?",
           answer:
-            "Да. С 1 января 2025 года (Федеральный закон от 26.12.2024 № 490-ФЗ) размер скидки снижен с 50% до 25%, а срок для её получения увеличен с 20 до 30 дней. Старые условия - 50% за 20 дней - остались только для нарушений, совершённых до 2025 года. Если штраф выписан в 2025 или 2026 году, действует новое правило.",
+            "Да. С 1 января 2025 года (Федеральный закон от 26.12.2024 № 490-ФЗ) размер скидки снижен с 50% до 25%, а срок для её получения увеличен с 20 до 30 дней. Старые условия - 50% за 20 дней - остались только для нарушений, совершённых до 2025 года. Если штраф выписан в 2025 году или позже, действует новое правило.",
         },
         {
           question: "С какой даты отсчитывать 30 дней?",
@@ -61,8 +65,8 @@ export default function ShtrafGibddPage() {
               26.12.2024 № 490-ФЗ, ч. 1.3{" "}
               <LawLink href="https://pravo.ppt.ru/kodeks/koap/st-32.2">ст. 32.2 КоАП РФ</LawLink>):
               скидка снижена до 25%, а срок для её получения, наоборот, увеличен - до 30 дней. Итог
-              неоднозначный: срок стал удобнее, а экономия - меньше. Для штрафов, выписанных в 2025
-              и 2026 году, действует уже только новое правило.
+              неоднозначный: срок стал удобнее, а экономия - меньше. Для штрафов, выписанных с 2025
+              года, действует уже только новое правило.
             </p>
           </ContentSection>
           <ContentSection title="С какой даты считать срок">

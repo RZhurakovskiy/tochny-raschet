@@ -9,6 +9,8 @@ import {
 } from "@/components/Calculator";
 import { DekretnyeWhatIfSlider } from "@/components/calculators/DekretnyeWhatIfSlider";
 import { calculateMaternityBenefit, type MaternityLeaveType } from "@/lib/calculators/dekretnye";
+import { useRates } from "@/components/RatesProvider";
+import type { YearRates } from "@/lib/calculators/rates";
 import { formatCurrency } from "@/lib/format";
 
 const SDZ_LAW_HREF =
@@ -23,6 +25,7 @@ function buildBreakdown(
   raisedToMin: boolean,
   days: number,
   benefit: number,
+  rates: YearRates,
 ): BreakdownStep[] {
   return [
     {
@@ -30,7 +33,7 @@ function buildBreakdown(
       formula: `${formatCurrency(income2Years)} / 730`,
       result: formatCurrency(rawSdz),
       note: cappedByMax
-        ? `Выше максимума 2026 года - в расчёт идёт ${formatCurrency(sdz)}`
+        ? `Выше максимума ${rates.year} года - в расчёт идёт ${formatCurrency(sdz)}`
         : raisedToMin
           ? `Ниже минимума из МРОТ - в расчёт идёт ${formatCurrency(sdz)}`
           : undefined,
@@ -47,7 +50,7 @@ function buildBreakdown(
   ];
 }
 
-function calculate(values: CalculatorValues): CalculationResult {
+function calculate(values: CalculatorValues, rates: YearRates): CalculationResult {
   const income2Years = Number(values.income2Years);
   const leaveType = values.leaveType as MaternityLeaveType;
 
@@ -56,6 +59,7 @@ function calculate(values: CalculatorValues): CalculationResult {
   const { rawSdz, sdz, cappedByMax, raisedToMin, days, benefit } = calculateMaternityBenefit(
     income2Years,
     leaveType,
+    rates,
   );
 
   const lines: ResultLine[] = [];
@@ -64,13 +68,13 @@ function calculate(values: CalculatorValues): CalculationResult {
     lines.push({
       label: "Среднедневной заработок",
       value: formatCurrency(sdz),
-      hint: `Расчётный СДЗ ${formatCurrency(rawSdz)} превышает максимум 2026 года - использован потолок`,
+      hint: `Расчётный СДЗ ${formatCurrency(rawSdz)} превышает максимум ${rates.year} года - использован потолок`,
     });
   } else if (raisedToMin) {
     lines.push({
       label: "Среднедневной заработок",
       value: formatCurrency(sdz),
-      hint: `Расчётный СДЗ ${formatCurrency(rawSdz)} ниже минимума из МРОТ - использован минимум 2026 года`,
+      hint: `Расчётный СДЗ ${formatCurrency(rawSdz)} ниже минимума из МРОТ - использован минимум ${rates.year} года`,
     });
   } else {
     lines.push({ label: "Среднедневной заработок", value: formatCurrency(sdz) });
@@ -87,11 +91,22 @@ function calculate(values: CalculatorValues): CalculationResult {
   return {
     ok: true,
     lines,
-    breakdown: buildBreakdown(income2Years, rawSdz, sdz, cappedByMax, raisedToMin, days, benefit),
+    breakdown: buildBreakdown(
+      income2Years,
+      rawSdz,
+      sdz,
+      cappedByMax,
+      raisedToMin,
+      days,
+      benefit,
+      rates,
+    ),
   };
 }
 
 export function DekretnyeCalculatorForm() {
+  const rates = useRates();
+  const [firstYear, secondYear] = rates.sdzIncomeYears;
   return (
     <>
       <Calculator
@@ -108,7 +123,7 @@ export function DekretnyeCalculatorForm() {
           {
             id: "income2Years",
             type: "number",
-            label: "Доход за 2024 и 2025 годы",
+            label: `Доход за ${firstYear} и ${secondYear} годы`,
             unit: "₽",
             min: 0,
             placeholder: "Например, 1800000",
@@ -126,7 +141,7 @@ export function DekretnyeCalculatorForm() {
             defaultValue: "standard",
           },
         ]}
-        calculate={calculate}
+        calculate={(values) => calculate(values, rates)}
       />
       <DekretnyeWhatIfSlider />
     </>

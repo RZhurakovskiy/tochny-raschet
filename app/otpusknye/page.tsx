@@ -7,15 +7,18 @@ import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { OtpusknyeCalculatorForm } from "@/components/calculators/OtpusknyeCalculatorForm";
 import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getRatesYear } from "@/lib/calculators/rates";
 
 const calculator = getCalculatorBySlug("otpusknye")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Калькулятор отпускных онлайн 2026 - рассчитать отпускные с НДФЛ",
-  description:
-    "Бесплатный калькулятор отпускных 2026: среднедневной заработок, сумма отпускных и НДФЛ, с учётом неполного месяца в расчётном периоде.",
-  path: "/otpusknye",
-});
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Калькулятор отпускных онлайн ${year} - рассчитать отпускные с НДФЛ`,
+    description: `Бесплатный калькулятор отпускных ${year}: среднедневной заработок, сумма отпускных и НДФЛ, с учётом неполного месяца в расчётном периоде.`,
+    path: "/otpusknye",
+  });
+}
 
 export default function OtpusknyePage() {
   return (

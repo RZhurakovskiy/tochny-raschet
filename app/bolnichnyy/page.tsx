@@ -7,17 +7,29 @@ import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { BolnichnyyCalculatorForm } from "@/components/calculators/BolnichnyyCalculatorForm";
 import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getRates, getRatesYear } from "@/lib/calculators/rates";
+import { calculateSickLeaveBenefit } from "@/lib/calculators/bolnichnyy";
+import { formatCurrency, formatKopecks, formatNumber } from "@/lib/format";
 
 const calculator = getCalculatorBySlug("bolnichnyy")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Калькулятор больничного листа онлайн 2026 - расчёт по стажу",
-  description:
-    "Бесплатный калькулятор больничного 2026: пособие по стажу, минимум и максимум среднего дневного заработка, НДФЛ.",
-  path: "/bolnichnyy",
-});
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Калькулятор больничного листа онлайн ${year} - расчёт по стажу`,
+    description: `Бесплатный калькулятор больничного ${year}: пособие по стажу, минимум и максимум среднего дневного заработка, НДФЛ.`,
+    path: "/bolnichnyy",
+  });
+}
 
 export default function BolnichnyyPage() {
+  const rates = getRates();
+  const year = rates.year;
+  const [firstYear, secondYear] = rates.sdzIncomeYears;
+  const netSickLeave = (income2Years: number, insuranceYears: number, days: number) =>
+    formatCurrency(
+      calculateSickLeaveBenefit(income2Years, insuranceYears, days, rates).benefit * 0.87,
+    );
   return (
     <CalculatorPageLayout
       calculator={calculator}
@@ -26,14 +38,12 @@ export default function BolnichnyyPage() {
       sourceUrl="https://www.consultant.ru/document/cons_doc_LAW_64871/577325721f414027e15ab7d9aac146e82cffa46f/"
       faq={[
         {
-          question: "Как считается больничный в 2026 году?",
-          answer:
-            "Средний дневной заработок (СДЗ) = доход за 2024 и 2025 годы (2 календарных года, предшествующих году болезни), делённый на 730. Пособие = СДЗ × процент оплаты по стажу × количество дней больничного.",
+          question: `Как считается больничный в ${year} году?`,
+          answer: `Средний дневной заработок (СДЗ) = доход за ${firstYear} и ${secondYear} годы (2 календарных года, предшествующих году болезни), делённый на 730. Пособие = СДЗ × процент оплаты по стажу × количество дней больничного.`,
         },
         {
           question: "Что такое минимальный и максимальный СДЗ?",
-          answer:
-            "СДЗ не может быть ниже суммы, рассчитанной из МРОТ (в 2026 году - 890,73 ₽/день), и не может быть выше суммы, рассчитанной из предельных баз страховых взносов за 2024 и 2025 годы (в 2026 году - 6 827,40 ₽/день). Если ваш расчётный заработок выходит за эти границы, калькулятор автоматически применяет минимум или максимум.",
+          answer: `СДЗ не может быть ниже суммы, рассчитанной из МРОТ (в ${year} году - ${formatKopecks(rates.minSdz)} ₽/день), и не может быть выше суммы, рассчитанной из предельных баз страховых взносов за ${firstYear} и ${secondYear} годы (в ${year} году - ${formatKopecks(rates.maxSdz)} ₽/день). Если ваш расчётный заработок выходит за эти границы, калькулятор автоматически применяет минимум или максимум.`,
         },
         {
           question: "От чего зависит процент оплаты больничного?",
@@ -48,7 +58,7 @@ export default function BolnichnyyPage() {
         {
           question: "Что калькулятор не учитывает?",
           answer:
-            "Два случая: если страховой стаж меньше 6 месяцев, пособие за полный календарный месяц ограничено суммой МРОТ - калькулятор эту помесячную границу не считает. Также по закону можно заменить один или оба расчётных года более ранними, если это увеличивает пособие (например, при отпуске по уходу за ребёнком в 2024–2025 годах) - такую замену лет нужно считать отдельно.",
+            "Два случая: если страховой стаж меньше 6 месяцев, пособие за полный календарный месяц ограничено суммой МРОТ - калькулятор эту помесячную границу не считает. Также по закону можно заменить один или оба расчётных года более ранними, если это увеличивает пособие (например, при отпуске по уходу за ребёнком в одном из этих двух лет) - такую замену лет нужно считать отдельно.",
         },
         {
           question: "Кто платит больничный - работодатель или государство?",
@@ -63,12 +73,12 @@ export default function BolnichnyyPage() {
       ]}
       explanation={
         <>
-          <ContentSection title="Как считается больничный в 2026 году">
+          <ContentSection title={`Как считается больничный в ${year} году`}>
             <p>
               Пособие по временной нетрудоспособности зависит от среднего дневного заработка (СДЗ) и
               страхового стажа. СДЗ считается как сумма дохода за 2 календарных года, предшествующих
-              году болезни, делённая на 730 дней. Для больничных, наступивших в 2026 году, это доход
-              за 2024 и 2025 годы (
+              году болезни, делённая на 730 дней. Для больничных, наступивших в {year} году, это
+              доход за {firstYear} и {secondYear} годы (
               <LawLink href="https://www.consultant.ru/document/cons_doc_LAW_64871/577325721f414027e15ab7d9aac146e82cffa46f/">
                 ст. 14 закона № 255-ФЗ
               </LawLink>
@@ -78,11 +88,12 @@ export default function BolnichnyyPage() {
           <ContentSection title="Минимум и максимум СДЗ">
             <p>
               Закон ограничивает средний дневной заработок сверху и снизу. Максимум определяется
-              предельными базами для страховых взносов за те же два года: в 2026 году это (2 225 000
-              + 2 759 000) / 730 ≈ 6 827,40 ₽ в день - заработок выше этой суммы в расчёт не
-              берётся. Минимум определяется из МРОТ (в 2026 году - 27 093 ₽): 27 093 × 24 / 730 ≈
-              890,73 ₽ в день - меньше этой суммы СДЗ быть не может, даже при низком или
-              неофициальном доходе.
+              предельными базами для страховых взносов за те же два года: в {year} году это (
+              {formatNumber(rates.sfrBaseFirstYear)} + {formatNumber(rates.sfrBaseSecondYear)}) /
+              730 ≈ {formatKopecks(rates.maxSdz)} ₽ в день - заработок выше этой суммы в расчёт не
+              берётся. Минимум определяется из МРОТ (в {year} году - {formatNumber(rates.mrot)} ₽):{" "}
+              {formatNumber(rates.mrot)} × 24 / 730 ≈ {formatKopecks(rates.minSdz)} ₽ в день -
+              меньше этой суммы СДЗ быть не может, даже при низком или неофициальном доходе.
             </p>
           </ContentSection>
           <ContentSection title="Процент оплаты по стажу">
@@ -94,10 +105,10 @@ export default function BolnichnyyPage() {
           </ContentSection>
           <ContentSection title="Пример расчёта" highlight>
             <p>
-              При доходе 1 800 000 ₽ за 2024–2025 годы, страховом стаже 6 лет и 7 днях больничного:
-              СДЗ = 1 800 000 / 730 ≈ 2 465,75 ₽ (в пределах минимума и максимума, ограничения не
-              применяются); процент по стажу - 80%; пособие до налога - 2 465,75 × 0,8 × 7 ≈ 13 808
-              ₽, а после удержания 13% НДФЛ - около 12 013 ₽ на руки.
+              При доходе 1 800 000 ₽ за {firstYear}–{secondYear} годы, страховом стаже 6 лет и 7
+              днях больничного: СДЗ = 1 800 000 / 730 ≈ 2 465,75 ₽ (в пределах минимума и максимума,
+              ограничения не применяются); процент по стажу - 80%; пособие до налога - 2 465,75 ×
+              0,8 × 7 ≈ 13 808 ₽, а после удержания 13% НДФЛ - около 12 013 ₽ на руки.
             </p>
             <table>
               <thead>
@@ -113,19 +124,19 @@ export default function BolnichnyyPage() {
                   <td>200 000 ₽ (ниже минимума СДЗ)</td>
                   <td>3 года (60%)</td>
                   <td>10</td>
-                  <td>≈ 4 650 ₽</td>
+                  <td>≈ {netSickLeave(200_000, 3, 10)}</td>
                 </tr>
                 <tr>
                   <td>3 000 000 ₽</td>
                   <td>6 лет (80%)</td>
                   <td>5</td>
-                  <td>≈ 14 301 ₽</td>
+                  <td>≈ {netSickLeave(3_000_000, 6, 5)}</td>
                 </tr>
                 <tr>
                   <td>5 200 000 ₽ (выше максимума СДЗ)</td>
                   <td>10 лет (100%)</td>
                   <td>14</td>
-                  <td>≈ 83 158 ₽</td>
+                  <td>≈ {netSickLeave(5_200_000, 10, 14)}</td>
                 </tr>
               </tbody>
             </table>

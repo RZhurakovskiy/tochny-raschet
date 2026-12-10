@@ -7,15 +7,19 @@ import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { UvolnenieScenarioForm } from "@/components/calculators/UvolnenieScenarioForm";
 import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getRatesYear } from "@/lib/calculators/rates";
 
 const calculator = getCalculatorBySlug("vyplaty-pri-sokraschenii")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Калькулятор выплат при увольнении 2026 - по собственному желанию и при сокращении",
-  description:
-    "Посчитайте выплаты при увольнении по датам: компенсацию за отпуск - для любой причины увольнения, и выходное пособие - при сокращении штата или ликвидации.",
-  path: "/vyplaty-pri-sokraschenii",
-});
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Калькулятор выплат при увольнении ${year} - по собственному желанию и при сокращении`,
+    description:
+      "Посчитайте выплаты при увольнении по датам: компенсацию за отпуск - для любой причины увольнения, и выходное пособие - при сокращении штата или ликвидации.",
+    path: "/vyplaty-pri-sokraschenii",
+  });
+}
 
 export default function VyplatyPriSokrascheniiPage() {
   return (

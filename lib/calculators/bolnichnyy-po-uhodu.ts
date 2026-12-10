@@ -1,5 +1,6 @@
 import { calculateClampedSdz } from "@/lib/calculators/sdz";
 import { getSickLeavePaymentRate } from "@/lib/calculators/bolnichnyy";
+import type { YearRates } from "@/lib/calculators/rates";
 
 export type ChildAgeGroup = "under8" | "8to15" | "15to18";
 export type TreatmentSetting = "outpatient" | "inpatient";
@@ -42,8 +43,9 @@ export function calculateChildCareSickLeaveBenefit(
   days: number,
   childAge: ChildAgeGroup,
   treatmentSetting: TreatmentSetting,
+  rates: YearRates,
 ): ChildCareSickLeaveCalculation {
-  const { rawSdz, sdz, cappedByMax, raisedToMin } = calculateClampedSdz(income2Years);
+  const { rawSdz, sdz, cappedByMax, raisedToMin } = calculateClampedSdz(income2Years, rates);
 
   if (childAge === "under8") {
     return {

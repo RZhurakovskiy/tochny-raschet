@@ -7,17 +7,23 @@ import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { DekretIVychetyScenarioForm } from "@/components/calculators/DekretIVychetyScenarioForm";
 import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getRates, getRatesYear } from "@/lib/calculators/rates";
+import { formatKopecks } from "@/lib/format";
 
 const calculator = getCalculatorBySlug("vyplaty-v-dekrete")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Калькулятор выплат в декрете 2026 - декретные, пособие по уходу и вычеты",
-  description:
-    "Посчитайте по дате родов всю хронологию декрета: декретные одной суммой, пособие по уходу за ребёнком до 1,5 лет в месяц и вычет на детей по НДФЛ.",
-  path: "/vyplaty-v-dekrete",
-});
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Калькулятор выплат в декрете ${year} - декретные, пособие по уходу и вычеты`,
+    description:
+      "Посчитайте по дате родов всю хронологию декрета: декретные одной суммой, пособие по уходу за ребёнком до 1,5 лет в месяц и вычет на детей по НДФЛ.",
+    path: "/vyplaty-v-dekrete",
+  });
+}
 
 export default function VyplatyVDekretePage() {
+  const rates = getRates();
   return (
     <CalculatorPageLayout
       calculator={calculator}
@@ -71,9 +77,10 @@ export default function VyplatyVDekretePage() {
                 ст. 14 закона № 255-ФЗ
               </LawLink>
               ), умноженный на 30,4 (среднемесячное число дней) и на 40%. Но минимум и максимум -
-              свои, отдельные от больничных и декретных: минимум в 2026 году - 10 837,20 ₽ в месяц
-              (это ровно 40% от МРОТ), максимум - 83 021,18 ₽ в месяц, независимо от фактического
-              заработка.
+              свои, отдельные от больничных и декретных: минимум в {rates.year} году -{" "}
+              {formatKopecks(rates.minChildCareAllowance)} ₽ в месяц (это ровно 40% от МРОТ),
+              максимум - {formatKopecks(rates.maxChildCareAllowance)} ₽ в месяц, независимо от
+              фактического заработка.
             </p>
           </ContentSection>
           <ContentSection title="Пример расчёта" highlight>

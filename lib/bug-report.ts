@@ -1,5 +1,15 @@
 import nodemailer from "nodemailer";
 
+/** Не заданы переменные BUG_REPORT_* - письмо отправить невозможно в принципе. */
+export class BugReportNotConfiguredError extends Error {
+  constructor() {
+    super(
+      "Отправка багрепортов не настроена - заполните BUG_REPORT_* в .env.local или в переменных окружения хостинга (см. .env.example)",
+    );
+    this.name = "BugReportNotConfiguredError";
+  }
+}
+
 export type BugReportInput = {
   description: string;
   pageUrl: string;
@@ -19,9 +29,7 @@ export async function sendBugReport(input: BugReportInput): Promise<void> {
   const to = process.env.BUG_REPORT_TO_EMAIL;
 
   if (!host || !port || !user || !password || !to) {
-    throw new Error(
-      "Отправка багрепортов не настроена - заполните BUG_REPORT_* в .env.local (см. .env.example)",
-    );
+    throw new BugReportNotConfiguredError();
   }
 
   const transporter = nodemailer.createTransport({
@@ -29,13 +37,17 @@ export async function sendBugReport(input: BugReportInput): Promise<void> {
     port: Number(port),
     secure: Number(port) === 465,
     auth: { user, pass: password },
+    // Без тайм-аутов зависшее SMTP-соединение держит запрос до лимита функции хостинга.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
   });
 
   await transporter.sendMail({
     from: user,
     to,
     replyTo: input.contactEmail || undefined,
-    subject: `Багрепорт с сайта -${input.pageUrl}`,
+    subject: `Багрепорт с сайта - ${input.pageUrl}`,
     text: [
       `Страница: ${input.pageUrl}`,
       input.contactEmail ? `Контакт для ответа: ${input.contactEmail}` : null,

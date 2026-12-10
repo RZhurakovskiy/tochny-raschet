@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { GradientMeterBar } from "@/components/GradientMeterBar";
 import { calculateMaternityBenefit, type MaternityLeaveType } from "@/lib/calculators/dekretnye";
+import { useRates } from "@/components/RatesProvider";
 import { formatCurrency } from "@/lib/format";
 import { loadProfile } from "@/lib/profile";
 
@@ -10,8 +11,6 @@ const MIN_INCOME_2YEARS = 100_000;
 const MAX_INCOME_2YEARS = 5_000_000;
 const STEP = 20_000;
 const DEFAULT_INCOME_2YEARS = 1_800_000;
-
-const MAX_BENEFIT = calculateMaternityBenefit(MAX_INCOME_2YEARS, "multiple").benefit;
 
 const LEAVE_TYPE_OPTIONS: { value: MaternityLeaveType; label: string }[] = [
   { value: "standard", label: "Обычные - 140 дней" },
@@ -34,7 +33,10 @@ export function DekretnyeWhatIfSlider() {
     }
   }, []);
 
-  const { benefit } = calculateMaternityBenefit(income2Years, leaveType);
+  const rates = useRates();
+  const [firstYear, secondYear] = rates.sdzIncomeYears;
+  const { benefit } = calculateMaternityBenefit(income2Years, leaveType, rates);
+  const maxBenefit = calculateMaternityBenefit(MAX_INCOME_2YEARS, "multiple", rates).benefit;
 
   return (
     <div className="mt-6 max-w-2xl rounded-xl border border-border bg-card p-5 print:hidden">
@@ -70,7 +72,7 @@ export function DekretnyeWhatIfSlider() {
       <div className="mt-4">
         <div className="flex items-baseline justify-between">
           <label htmlFor="dekretnye-what-if-income" className="text-sm text-muted">
-            Доход за 2024 и 2025 годы
+            Доход за {firstYear} и {secondYear} годы
           </label>
           <span className="text-sm font-medium tabular-nums">{formatCurrency(income2Years)}</span>
         </div>
@@ -91,7 +93,7 @@ export function DekretnyeWhatIfSlider() {
           label="Пособие одной суммой"
           formattedValue={formatCurrency(benefit)}
           value={benefit}
-          max={MAX_BENEFIT}
+          max={maxBenefit}
         />
       </div>
     </div>

@@ -7,17 +7,31 @@ import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { DekretnyeCalculatorForm } from "@/components/calculators/DekretnyeCalculatorForm";
 import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getRates, getRatesYear } from "@/lib/calculators/rates";
+import { calculateMaternityBenefit } from "@/lib/calculators/dekretnye";
+import { formatCurrency, formatKopecks } from "@/lib/format";
 
 const calculator = getCalculatorBySlug("dekretnye")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Калькулятор декретных 2026 - пособие по беременности и родам",
-  description:
-    "Бесплатный калькулятор декретных выплат 2026: пособие по беременности и родам, 100% среднего заработка, без НДФЛ.",
-  path: "/dekretnye",
-});
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Калькулятор декретных ${year} - пособие по беременности и родам`,
+    description: `Бесплатный калькулятор декретных выплат ${year}: пособие по беременности и родам, 100% среднего заработка, без НДФЛ.`,
+    path: "/dekretnye",
+  });
+}
 
 export default function DekretnyePage() {
+  const rates = getRates();
+  const year = rates.year;
+  const [firstYear, secondYear] = rates.sdzIncomeYears;
+  const minStandardBenefit = formatCurrency(
+    calculateMaternityBenefit(0, "standard", rates).benefit,
+  );
+  const maxMultipleBenefit = formatCurrency(
+    calculateMaternityBenefit(5_200_000, "multiple", rates).benefit,
+  );
   return (
     <CalculatorPageLayout
       calculator={calculator}
@@ -37,8 +51,7 @@ export default function DekretnyePage() {
         },
         {
           question: "Действуют ли минимум и максимум СДЗ, как для больничного?",
-          answer:
-            "Да, те же ограничения: минимум - из МРОТ (в 2026 году ≈ 890,73 ₽/день), максимум - из предельных баз страховых взносов за 2024–2025 годы (в 2026 году ≈ 6 827,40 ₽/день).",
+          answer: `Да, те же ограничения: минимум - из МРОТ (в ${year} году ≈ ${formatKopecks(rates.minSdz)} ₽/день), максимум - из предельных баз страховых взносов за ${firstYear}–${secondYear} годы (в ${year} году ≈ ${formatKopecks(rates.maxSdz)} ₽/день).`,
         },
         {
           question: "Облагается ли пособие по беременности и родам НДФЛ?",
@@ -89,15 +102,16 @@ export default function DekretnyePage() {
           <ContentSection title="Минимум и максимум СДЗ те же, что и для больничного">
             <p>
               Так же, как и для больничного листа, средний заработок не может быть ниже суммы,
-              рассчитанной из МРОТ (в 2026 году ≈ 890,73 ₽/день), и не может быть выше суммы из
-              предельных баз страховых взносов за 2024 и 2025 годы (в 2026 году ≈ 6 827,40 ₽/день).
+              рассчитанной из МРОТ (в {year} году ≈ {formatKopecks(rates.minSdz)} ₽/день), и не
+              может быть выше суммы из предельных баз страховых взносов за {firstYear} и{" "}
+              {secondYear} годы (в {year} году ≈ {formatKopecks(rates.maxSdz)} ₽/день).
             </p>
           </ContentSection>
           <ContentSection title="Пример расчёта" highlight>
             <p>
-              При доходе 1 800 000 ₽ за 2024–2025 годы и стандартном течении родов (140 дней): СДЗ =
-              1 800 000 / 730 ≈ 2 465,75 ₽ (в пределах ограничений), пособие = 2 465,75 × 140 ≈ 345
-              205 ₽ - и это уже сумма к получению, без вычета налога.
+              При доходе 1 800 000 ₽ за {firstYear}–{secondYear} годы и стандартном течении родов
+              (140 дней): СДЗ = 1 800 000 / 730 ≈ 2 465,75 ₽ (в пределах ограничений), пособие = 2
+              465,75 × 140 ≈ 345 205 ₽ - и это уже сумма к получению, без вычета налога.
             </p>
             <table>
               <thead>
@@ -111,7 +125,7 @@ export default function DekretnyePage() {
                 <tr>
                   <td>100 000 ₽ (ниже минимума СДЗ)</td>
                   <td>Обычные (140 дней)</td>
-                  <td>≈ 124 702 ₽</td>
+                  <td>≈ {minStandardBenefit}</td>
                 </tr>
                 <tr>
                   <td>900 000 ₽</td>
@@ -121,7 +135,7 @@ export default function DekretnyePage() {
                 <tr>
                   <td>5 200 000 ₽ (выше максимума СДЗ)</td>
                   <td>Многоплодные (194 дня)</td>
-                  <td>≈ 1 324 515 ₽</td>
+                  <td>≈ {maxMultipleBenefit}</td>
                 </tr>
               </tbody>
             </table>
@@ -131,11 +145,11 @@ export default function DekretnyePage() {
               Официально трудоустроенные женщины получают пособие автоматически - взносы за них
               платит работодатель. Для женщин-ИП, адвокатов и самозанятых действует отдельное
               правило: право на пособие есть только если они добровольно зарегистрировались в СФР и
-              уплатили взносы за календарный год, предшествующий декрету (например, для декрета в
-              2026 году - взносы за 2025 год нужно было заплатить до конца 2025 года). При этом для
-              ИП пособие обычно считается не от дохода, а от МРОТ - поэтому фактически равно
-              минимальному СДЗ из таблицы выше (около 124 702 ₽ за стандартные 140 дней в 2026
-              году).
+              уплатили взносы за календарный год, предшествующий декрету (например, для декрета в{" "}
+              {year} году - взносы за {year - 1} год нужно было заплатить до конца {year - 1} года).
+              При этом для ИП пособие обычно считается не от дохода, а от МРОТ - поэтому фактически
+              равно минимальному СДЗ из таблицы выше (около {minStandardBenefit} за стандартные 140
+              дней в {year} году).
             </p>
           </ContentSection>
           <ContentSection title="Ограничения расчёта">

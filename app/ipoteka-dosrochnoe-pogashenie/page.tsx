@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
+import { getRatesYear } from "@/lib/calculators/rates";
 import { getCalculatorBySlug } from "@/lib/calculators/registry";
 import { CalculatorPageLayout } from "@/components/CalculatorPageLayout";
 import { ContentSection } from "@/components/ContentSection";
@@ -9,12 +10,15 @@ import { IpotekaVychetCalculatorForm } from "@/components/calculators/IpotekaVyc
 
 const calculator = getCalculatorBySlug("ipoteka-dosrochnoe-pogashenie")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Калькулятор досрочного погашения ипотеки и вычета по процентам 2026",
-  description:
-    "Для тех, у кого уже есть ипотека: на сколько сократится срок или платёж при досрочном погашении, и как разделить налоговый вычет по процентам между супругами, чтобы вернуть максимум.",
-  path: "/ipoteka-dosrochnoe-pogashenie",
-});
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Калькулятор досрочного погашения ипотеки и вычета по процентам ${year}`,
+    description:
+      "Для тех, у кого уже есть ипотека: на сколько сократится срок или платёж при досрочном погашении, и как разделить налоговый вычет по процентам между супругами, чтобы вернуть максимум.",
+    path: "/ipoteka-dosrochnoe-pogashenie",
+  });
+}
 
 export default function IpotekaPage() {
   return (

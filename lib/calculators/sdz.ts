@@ -1,4 +1,4 @@
-import { MAX_SICK_LEAVE_SDZ_2026, MIN_SICK_LEAVE_SDZ_2026 } from "@/lib/calculators/constants";
+import type { YearRates } from "@/lib/calculators/rates";
 
 export type ClampedSdz = {
   rawSdz: number;
@@ -11,17 +11,20 @@ export type ClampedSdz = {
  * Средний дневной заработок с учётом минимума (из МРОТ) и максимума (из предельных баз СФР) —
  * общее правило для больничных и пособия по беременности и родам (ст. 14 закона № 255-ФЗ).
  */
-export function calculateClampedSdz(income2Years: number): ClampedSdz {
+export function calculateClampedSdz(
+  income2Years: number,
+  rates: Pick<YearRates, "minSdz" | "maxSdz">,
+): ClampedSdz {
   const rawSdz = income2Years / 730;
   let sdz = rawSdz;
   let cappedByMax = false;
   let raisedToMin = false;
 
-  if (sdz > MAX_SICK_LEAVE_SDZ_2026) {
-    sdz = MAX_SICK_LEAVE_SDZ_2026;
+  if (sdz > rates.maxSdz) {
+    sdz = rates.maxSdz;
     cappedByMax = true;
-  } else if (sdz < MIN_SICK_LEAVE_SDZ_2026) {
-    sdz = MIN_SICK_LEAVE_SDZ_2026;
+  } else if (sdz < rates.minSdz) {
+    sdz = rates.minSdz;
     raisedToMin = true;
   }
 

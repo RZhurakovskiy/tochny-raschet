@@ -7,17 +7,23 @@ import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { TrudVsSamozanyatostCalculatorForm } from "@/components/calculators/TrudVsSamozanyatostCalculatorForm";
 import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getRates, getRatesYear } from "@/lib/calculators/rates";
+import { formatCurrency, formatKopecks } from "@/lib/format";
 
 const calculator = getCalculatorBySlug("trudovoy-dogovor-vs-samozanyatost")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Трудовой договор или самозанятость 2026 - калькулятор сравнения",
-  description:
-    "Бесплатный калькулятор: сравните один и тот же доход по трудовому договору (НДФЛ) и как самозанятый (НПД 4/6%), с учётом цены пенсии и больничного.",
-  path: "/trudovoy-dogovor-vs-samozanyatost",
-});
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Трудовой договор или самозанятость ${year} - калькулятор сравнения`,
+    description:
+      "Бесплатный калькулятор: сравните один и тот же доход по трудовому договору (НДФЛ) и как самозанятый (НПД 4/6%), с учётом цены пенсии и больничного.",
+    path: "/trudovoy-dogovor-vs-samozanyatost",
+  });
+}
 
 export default function TrudVsSamozanyatostPage() {
+  const rates = getRates();
   return (
     <CalculatorPageLayout
       calculator={calculator}
@@ -81,13 +87,15 @@ export default function TrudVsSamozanyatostPage() {
           <ContentSection title="Цена равного соцпакета" highlight>
             <p>
               Чтобы получить тот же базовый набор, что у трудоустроенного, самозанятому нужно
-              самостоятельно платить два добровольных взноса: минимум 71 525 ₽ в год (≈5 960 ₽ в
-              месяц) на пенсионное страхование - это даёт год страхового стажа и 1,09 пенсионного
-              балла, и от 1 344 до 1 920 ₽ в месяц (3,84% от выбранной страховой суммы 35 000 или 50
-              000 ₽) на добровольное страхование по больничному. Отпуск в эту сумму принципиально не
-              переведён - в отличие от налогов и взносов, у него нет единой рублёвой цены:
-              самозанятый либо закладывает дни простоя в свою ставку заранее, либо просто не
-              зарабатывает эти дни. Подробнее об этих цифрах - в статье{" "}
+              самостоятельно платить два добровольных взноса: минимум{" "}
+              {formatKopecks(rates.voluntaryPensionAnnual)} ₽ в год в {rates.year} году (≈
+              {formatCurrency(rates.voluntaryPensionAnnual / 12)} в месяц) на пенсионное страхование
+              - это даёт год страхового стажа и {formatKopecks(rates.voluntaryPensionPoints)}{" "}
+              пенсионного балла, и от 1 344 до 1 920 ₽ в месяц (3,84% от выбранной страховой суммы
+              35 000 или 50 000 ₽) на добровольное страхование по больничному. Отпуск в эту сумму
+              принципиально не переведён - в отличие от налогов и взносов, у него нет единой
+              рублёвой цены: самозанятый либо закладывает дни простоя в свою ставку заранее, либо
+              просто не зарабатывает эти дни. Подробнее об этих цифрах - в статье{" "}
               <Link href="/blog/samozanyatost-vs-trudovoy-dogovor">
                 «Самозанятость и трудовой договор: что теряешь и что экономишь»
               </Link>

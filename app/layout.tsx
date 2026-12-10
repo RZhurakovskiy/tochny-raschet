@@ -10,6 +10,14 @@ import { YandexAdsLoader } from "@/components/YandexAdsLoader";
 import { RouteProgressBar } from "@/components/RouteProgressBar";
 import { BugReportButton } from "@/components/BugReportButton";
 import { AppTour } from "@/components/AppTour";
+import { RatesProvider } from "@/components/RatesProvider";
+import { getRatesYear } from "@/lib/calculators/rates";
+
+/**
+ * Страницы перегенерируются не реже раза в час: так 1 января тексты и расчёты сами переходят на
+ * значения нового года (МРОТ, предельные базы и т.п., см. lib/calculators/rates.ts) без пересборки.
+ */
+export const revalidate = 3600;
 
 /**
  * Применяет сохранённую тему до первой отрисовки, чтобы избежать мигания. Варианты в localStorage
@@ -67,7 +75,9 @@ export default function RootLayout({
         <AppTour />
         <RouteProgressBar />
         <Header />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1">
+          <RatesProvider year={getRatesYear()}>{children}</RatesProvider>
+        </main>
         <Footer />
         <YandexMetrika />
         <YandexAdsLoader />

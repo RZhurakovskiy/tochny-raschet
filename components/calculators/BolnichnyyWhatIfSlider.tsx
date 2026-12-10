@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { GradientMeterBar } from "@/components/GradientMeterBar";
 import { calculateSickLeaveBenefit } from "@/lib/calculators/bolnichnyy";
+import { useRates } from "@/components/RatesProvider";
 import { formatCurrency } from "@/lib/format";
 import { loadProfile } from "@/lib/profile";
 
@@ -12,9 +13,6 @@ const STEP = 20_000;
 const DEFAULT_INCOME_2YEARS = 1_800_000;
 const DAYS = 7;
 const FLAT_NDFL_RATE = 0.13;
-
-const MAX_NET =
-  calculateSickLeaveBenefit(MAX_INCOME_2YEARS, 10, DAYS).benefit * (1 - FLAT_NDFL_RATE);
 
 const INSURANCE_YEARS_OPTIONS = [
   { value: 3, label: "До 5 лет стажа" },
@@ -37,8 +35,12 @@ export function BolnichnyyWhatIfSlider() {
     }
   }, []);
 
-  const { benefit } = calculateSickLeaveBenefit(income2Years, insuranceYears, DAYS);
+  const rates = useRates();
+  const [firstYear, secondYear] = rates.sdzIncomeYears;
+  const { benefit } = calculateSickLeaveBenefit(income2Years, insuranceYears, DAYS, rates);
   const net = benefit * (1 - FLAT_NDFL_RATE);
+  const maxNet =
+    calculateSickLeaveBenefit(MAX_INCOME_2YEARS, 10, DAYS, rates).benefit * (1 - FLAT_NDFL_RATE);
 
   return (
     <div className="mt-6 max-w-2xl rounded-xl border border-border bg-card p-5 print:hidden">
@@ -74,7 +76,7 @@ export function BolnichnyyWhatIfSlider() {
       <div className="mt-4">
         <div className="flex items-baseline justify-between">
           <label htmlFor="bolnichnyy-what-if-income" className="text-sm text-muted">
-            Доход за 2024 и 2025 годы
+            Доход за {firstYear} и {secondYear} годы
           </label>
           <span className="text-sm font-medium tabular-nums">{formatCurrency(income2Years)}</span>
         </div>
@@ -95,7 +97,7 @@ export function BolnichnyyWhatIfSlider() {
           label={`Пособие на руки за ${DAYS} дней`}
           formattedValue={formatCurrency(net)}
           value={net}
-          max={MAX_NET}
+          max={maxNet}
         />
       </div>
     </div>

@@ -7,17 +7,24 @@ import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { BolnichnyyPoUhoduCalculatorForm } from "@/components/calculators/BolnichnyyPoUhoduCalculatorForm";
 import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getRates, getRatesYear } from "@/lib/calculators/rates";
+import { formatKopecks } from "@/lib/format";
 
 const calculator = getCalculatorBySlug("bolnichnyy-po-uhodu")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Калькулятор больничного по уходу за ребёнком 2026 - расчёт пособия",
-  description:
-    "Бесплатный калькулятор больничного по уходу за ребёнком 2026: проценты по возрасту ребёнка и стажу, лимиты дней, НДФЛ.",
-  path: "/bolnichnyy-po-uhodu",
-});
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Калькулятор больничного по уходу за ребёнком ${year} - расчёт пособия`,
+    description: `Бесплатный калькулятор больничного по уходу за ребёнком ${year}: проценты по возрасту ребёнка и стажу, лимиты дней, НДФЛ.`,
+    path: "/bolnichnyy-po-uhodu",
+  });
+}
 
 export default function BolnichnyyPoUhoduPage() {
+  const rates = getRates();
+  const year = rates.year;
+  const [firstYear, secondYear] = rates.sdzIncomeYears;
   return (
     <CalculatorPageLayout
       calculator={calculator}
@@ -81,10 +88,11 @@ export default function BolnichnyyPoUhoduPage() {
             <p>
               СДЗ считается точно так же, как для{" "}
               <Link href="/bolnichnyy">обычного больничного</Link>: доход за 2 календарных года,
-              предшествующих году болезни ребёнка, делённый на 730. Для случаев, наступивших в 2026
-              году, - это доход родителя за 2024 и 2025 годы. Действуют те же ограничения: минимум
-              из МРОТ (в 2026 году - 890,73 ₽/день) и максимум из предельных баз страховых взносов
-              (в 2026 году - 6 827,40 ₽/день).
+              предшествующих году болезни ребёнка, делённый на 730. Для случаев, наступивших в{" "}
+              {year} году, - это доход родителя за {firstYear} и {secondYear} годы. Действуют те же
+              ограничения: минимум из МРОТ (в {year} году - {formatKopecks(rates.minSdz)} ₽/день) и
+              максимум из предельных баз страховых взносов (в {year} году -{" "}
+              {formatKopecks(rates.maxSdz)} ₽/день).
             </p>
           </ContentSection>
           <ContentSection title="Процент оплаты по возрасту ребёнка">
@@ -112,13 +120,15 @@ export default function BolnichnyyPoUhoduPage() {
           </ContentSection>
           <ContentSection title="Пример расчёта" highlight>
             <p>
-              Ребёнку 10 лет, лечится дома (амбулаторно) 14 дней, доход родителя за 2024-2025 годы -
-              1 200 000 ₽, страховой стаж - 6 лет. СДЗ = 1 200 000 / 730 ≈ 1 643,84 ₽. Первые 10
-              дней - по стажу (80%): 1 643,84 × 0,8 × 10 ≈ 13 151 ₽. Оставшиеся 4 дня - по 50%: 1
-              643,84 × 0,5 × 4 ≈ 3 288 ₽. Итого пособие до налога ≈ 16 438 ₽, на руки после 13% НДФЛ
-              - около 14 301 ₽.
+              Ребёнку 10 лет, лечится дома (амбулаторно) 14 дней, доход родителя за {firstYear}-
+              {secondYear} годы - 1 200 000 ₽, страховой стаж - 6 лет. СДЗ = 1 200 000 / 730 ≈ 1
+              643,84 ₽. Первые 10 дней - по стажу (80%): 1 643,84 × 0,8 × 10 ≈ 13 151 ₽. Оставшиеся
+              4 дня - по 50%: 1 643,84 × 0,5 × 4 ≈ 3 288 ₽. Итого пособие до налога ≈ 16 438 ₽, на
+              руки после 13% НДФЛ - около 14 301 ₽.
             </p>
-            <p>Во всех примерах ниже доход родителя за 2024-2025 годы - 1 200 000 ₽.</p>
+            <p>
+              Во всех примерах ниже доход родителя за {firstYear}-{secondYear} годы - 1 200 000 ₽.
+            </p>
             <table>
               <thead>
                 <tr>

@@ -1,4 +1,5 @@
 import { calculateClampedSdz } from "@/lib/calculators/sdz";
+import type { YearRates } from "@/lib/calculators/rates";
 
 export type MaternityLeaveType = "standard" | "complicated" | "multiple";
 
@@ -32,8 +33,9 @@ export type MaternityBenefitCalculation = {
 export function calculateMaternityBenefit(
   income2Years: number,
   leaveType: MaternityLeaveType,
+  rates: YearRates,
 ): MaternityBenefitCalculation {
-  const { rawSdz, sdz, cappedByMax, raisedToMin } = calculateClampedSdz(income2Years);
+  const { rawSdz, sdz, cappedByMax, raisedToMin } = calculateClampedSdz(income2Years, rates);
   const days = MATERNITY_LEAVE_DAYS[leaveType];
   const benefit = sdz * days;
 

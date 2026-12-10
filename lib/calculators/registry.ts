@@ -66,7 +66,7 @@ export const CALCULATORS: Calculator[] = [
     title: "Калькулятор НДФЛ и зарплаты на руки",
     shortTitle: "НДФЛ",
     category: "zarplata-i-nalogi",
-    description: "Расчёт НДФЛ по прогрессивной шкале 2026 года и суммы зарплаты на руки.",
+    description: "Расчёт НДФЛ по прогрессивной шкале и суммы зарплаты на руки.",
     mainKeyword: "калькулятор ндфл",
     secondaryKeywords: ["калькулятор зарплаты на руки", "ндфл с зарплаты калькулятор"],
     status: "published",

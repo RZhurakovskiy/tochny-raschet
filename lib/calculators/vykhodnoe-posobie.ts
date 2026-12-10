@@ -9,7 +9,7 @@ export const MAX_SEVERANCE_MONTHS = 3;
 
 export type SeveranceCalculation = {
   /** Средний месячный заработок - упрощённо, доход за 12 месяцев / 12 (без учёта фактических
-   * отработанных рабочих дней, как того требует точная методика по ПП РФ № 922). */
+   * отработанных рабочих дней, как того требует точная методика по ПП РФ № 540). */
   avgMonthlyIncome: number;
   monthsPaid: number;
   benefit: number;

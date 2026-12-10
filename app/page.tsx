@@ -1,3 +1,4 @@
+import { getRatesYear } from "@/lib/calculators/rates";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
@@ -31,8 +32,8 @@ export default function Home() {
       </h1>
       <p className="mt-4 max-w-2xl text-muted">
         Бесплатные онлайн-калькуляторы зарплаты, отпускных, больничного, алиментов, ипотеки и других
-        денежных и юридических задач - без регистрации, по актуальным формулам 2026 года, с разбором
-        расчёта по шагам и живым пересчётом там, где это важно.
+        денежных и юридических задач - без регистрации, по актуальным формулам {getRatesYear()}{" "}
+        года, с разбором расчёта по шагам и живым пересчётом там, где это важно.
       </p>
 
       <div className="mt-10">

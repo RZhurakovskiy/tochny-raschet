@@ -7,15 +7,18 @@ import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { AlimentyCalculatorForm } from "@/components/calculators/AlimentyCalculatorForm";
 import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getRatesYear } from "@/lib/calculators/rates";
 
 const calculator = getCalculatorBySlug("alimenty")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Калькулятор алиментов онлайн 2026 - расчёт по доле от дохода",
-  description:
-    "Бесплатный калькулятор алиментов 2026: доля от дохода на 1, 2 и 3+ детей по ст. 81 СК РФ, с учётом НДФЛ.",
-  path: "/alimenty",
-});
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Калькулятор алиментов онлайн ${year} - расчёт по доле от дохода`,
+    description: `Бесплатный калькулятор алиментов ${year}: доля от дохода на 1, 2 и 3+ детей по ст. 81 СК РФ, с учётом НДФЛ.`,
+    path: "/alimenty",
+  });
+}
 
 export default function AlimentyPage() {
   return (

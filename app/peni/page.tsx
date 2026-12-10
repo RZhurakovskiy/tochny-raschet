@@ -6,18 +6,35 @@ import { CalculatorPageLayout } from "@/components/CalculatorPageLayout";
 import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { PeniCalculatorForm } from "@/components/calculators/PeniCalculatorForm";
-import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { CBR_KEY_RATE_2026, RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getRates, getRatesYear } from "@/lib/calculators/rates";
+import { calculateUtilityPenalty } from "@/lib/calculators/peni";
+import { formatCurrency } from "@/lib/format";
 
 const calculator = getCalculatorBySlug("peni")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Пеня по 1/300 ставки ЦБ - калькулятор налогов и ЖКХ 2026",
-  description:
-    "Бесплатный калькулятор пени 2026: расчёт по 1/300 ключевой ставки ЦБ для налогов физлиц и по ст. 155 ЖК РФ для коммунальных услуг.",
-  path: "/peni",
-});
+/** 0.095 → "9,5": без лишних нулей и с запятой, как принято в тексте. */
+const formatPercent = (rate: number) => String(Math.round(rate * 10000) / 100).replace(".", ",");
+
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Пеня по 1/300 ставки ЦБ - калькулятор налогов и ЖКХ ${year}`,
+    description: `Бесплатный калькулятор пени ${year}: расчёт по 1/300 ключевой ставки ЦБ для налогов физлиц и по ст. 155 ЖК РФ для коммунальных услуг.`,
+    path: "/peni",
+  });
+}
 
 export default function PeniPage() {
+  const cap = getRates().utilityPenaltyKeyRateCap;
+  const utilityPenalty = (debt: number, days: number) =>
+    formatCurrency(calculateUtilityPenalty(debt, days, CBR_KEY_RATE_2026, cap).totalPenalty);
+  const example = calculateUtilityPenalty(10_000, 120, CBR_KEY_RATE_2026, cap);
+  const exampleRate = `${formatPercent(example.effectiveKeyRate)}%`;
+  const capText =
+    cap === null
+      ? "До 01.01.2027 ставка для ЖКХ была ограничена 9,5% (ПП РФ от 18.03.2025 № 329), с 2027 года потолка нет - берётся текущая ключевая ставка ЦБ."
+      : `До 01.01.2027 ставка для ЖКХ ограничена: берётся меньшая из текущей ключевой ставки ЦБ и ${formatPercent(cap)}% (ПП РФ от 18.03.2025 № 329).`;
   return (
     <CalculatorPageLayout
       calculator={calculator}
@@ -32,13 +49,15 @@ export default function PeniPage() {
         },
         {
           question: "Как считается пеня по ЖКХ?",
-          answer:
-            "По ст. 155 ЖК РФ первые 30 дней просрочки пеня не начисляется. С 31-го по 90-й день — 1/300 ставки за день, с 91-го дня — 1/130. До 01.01.2027 ставка для ЖКХ ограничена: берётся меньшая из текущей ключевой ставки ЦБ и 9,5% (ПП РФ от 18.03.2025 № 329).",
+          answer: `По ст. 155 ЖК РФ первые 30 дней просрочки пеня не начисляется. С 31-го по 90-й день — 1/300 ставки за день, с 91-го дня — 1/130. ${capText}`,
         },
         {
           question: "Какую ключевую ставку использовать?",
           answer:
-            "Калькулятор предзаполняет значение с 27 июля 2026 года (14,00%). Ставка меняется на каждом заседании Совета директоров Банка России (следующее — 11.09.2026) — сверьтесь на cbr.ru и при необходимости введите своё. Для пеней ЖКХ до 01.01.2027 всё равно применяется потолок 9,5%.",
+            "Калькулятор предзаполняет значение с 27 июля 2026 года (14,00%). Ставка меняется на каждом заседании Совета директоров Банка России (следующее — 18.12.2026) — сверьтесь на cbr.ru и при необходимости введите своё." +
+            (cap === null
+              ? ""
+              : " Для пеней ЖКХ до 01.01.2027 всё равно применяется потолок 9,5%."),
         },
         {
           question: "Ставка ЦБ менялась в течение периода просрочки - как считать?",
@@ -88,10 +107,12 @@ export default function PeniPage() {
               первые 30 дней просрочки пеня вообще не начисляется — это льготный период. С 31-го по
               90-й день включительно пеня начисляется по ставке 1/300 ключевой ставки за каждый
               день, а начиная с 91-го дня — уже по повышенной ставке 1/130. До 1 января 2027 года
-              при расчёте пеней ЖКХ берётся меньшая из двух величин: текущая ключевая ставка ЦБ или
+              при расчёте пеней ЖКХ бралась меньшая из двух величин: текущая ключевая ставка ЦБ или
               9,5% годовых (ставка на 27 февраля 2022 года) — так установлено постановлением
-              Правительства РФ от 18.03.2025 № 329. Поэтому при ставке ЦБ 14% калькулятор ЖКХ
-              считает по 9,5%, а не по 14%.
+              Правительства РФ от 18.03.2025 № 329.{" "}
+              {cap === null
+                ? "С 2027 года этого ограничения нет, и пеня считается по текущей ключевой ставке."
+                : `Поэтому при ставке ЦБ ${formatPercent(CBR_KEY_RATE_2026)}% калькулятор ЖКХ считает по ${formatPercent(cap)}%.`}
             </p>
           </ContentSection>
           <ContentSection title="Пример расчёта" highlight>
@@ -101,8 +122,11 @@ export default function PeniPage() {
             </p>
             <p>
               Пеня по ЖКХ: при долге 10 000 ₽ и 120 днях просрочки первые 30 дней — без пени; ставка
-              для расчёта — 9,5% (потолок по ПП № 329). За дни с 31 по 90 (60 дней) — пеня по 1/300
-              ≈ 190 ₽, за дни с 91 по 120 (30 дней) — пеня по 1/130 ≈ 219 ₽, итого ≈ 409 ₽.
+              для расчёта — {exampleRate}
+              {example.rateCapped ? " (потолок по ПП № 329)" : ""}. За дни с 31 по 90 (60 дней) —
+              пеня по 1/300 ≈ {formatCurrency(example.penaltyAtOneThreeHundredth)}, за дни с 91 по
+              120 (30 дней) — пеня по 1/130 ≈ {formatCurrency(example.penaltyAtOneHundredThirtieth)}
+              , итого ≈ {formatCurrency(example.totalPenalty)}.
             </p>
             <table>
               <thead>
@@ -124,13 +148,13 @@ export default function PeniPage() {
                   <td>ЖКХ</td>
                   <td>5 000 ₽</td>
                   <td>45 (без пени первые 30)</td>
-                  <td>≈ 24 ₽</td>
+                  <td>≈ {utilityPenalty(5_000, 45)}</td>
                 </tr>
                 <tr>
                   <td>ЖКХ</td>
                   <td>15 000 ₽</td>
                   <td>200</td>
-                  <td>≈ 1 492 ₽</td>
+                  <td>≈ {utilityPenalty(15_000, 200)}</td>
                 </tr>
               </tbody>
             </table>

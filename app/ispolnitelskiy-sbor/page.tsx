@@ -7,15 +7,18 @@ import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { IspolnitelskiySborCalculatorForm } from "@/components/calculators/IspolnitelskiySborCalculatorForm";
 import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getRatesYear } from "@/lib/calculators/rates";
 
 const calculator = getCalculatorBySlug("ispolnitelskiy-sbor")!;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Калькулятор исполнительского сбора приставов 2026 - 12% от долга",
-  description:
-    "Бесплатный калькулятор исполнительского сбора судебных приставов 2026: 12% от суммы долга (минимум 2000/20000 ₽) для денежных требований или фиксированная сумма для неимущественных.",
-  path: "/ispolnitelskiy-sbor",
-});
+export function generateMetadata(): Metadata {
+  const year = getRatesYear();
+  return buildMetadata({
+    title: `Калькулятор исполнительского сбора приставов ${year} - 12% от долга`,
+    description: `Бесплатный калькулятор исполнительского сбора судебных приставов ${year}: 12% от суммы долга (минимум 2000/20000 ₽) для денежных требований или фиксированная сумма для неимущественных.`,
+    path: "/ispolnitelskiy-sbor",
+  });
+}
 
 export default function IspolnitelskiySborPage() {
   return (

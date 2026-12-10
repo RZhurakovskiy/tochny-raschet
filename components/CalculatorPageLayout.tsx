@@ -10,6 +10,7 @@ import {
   type Calculator,
 } from "@/lib/calculators/registry";
 import { siteConfig } from "@/lib/site-config";
+import { getMoscowYear, isRatesYearKnown, LAST_RATES_YEAR } from "@/lib/calculators/rates";
 
 type CalculatorPageLayoutProps = {
   calculator: Calculator;
@@ -78,6 +79,14 @@ export function CalculatorPageLayout({
       <article className="mx-auto max-w-6xl px-4 py-6">
         <h1 className="text-2xl font-bold sm:text-3xl">{calculator.title}</h1>
         <SourceNote updatedAt={updatedAt} sourceLabel={sourceLabel} sourceUrl={sourceUrl} />
+        {/* Страховка на случай, если 1 января наступило, а значения нового года не внесены в
+            lib/calculators/rates.ts: калькуляторы продолжают считать по последнему известному году. */}
+        {!isRatesYearKnown() && (
+          <p className="mt-4 max-w-3xl rounded-lg border border-danger/40 bg-danger-soft px-3 py-2 text-sm print:hidden">
+            Значения МРОТ и предельных баз на {getMoscowYear()} год ещё не внесены - расчёт
+            использует данные {LAST_RATES_YEAR} года и может отличаться от официального.
+          </p>
+        )}
 
         <div className="mt-6">{children}</div>
 
