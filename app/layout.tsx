@@ -6,6 +6,7 @@ import { siteConfig } from "@/lib/site-config";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { YandexMetrika } from "@/components/YandexMetrika";
+import { SiteJsonLd } from "@/components/SiteJsonLd";
 import { YandexAdsLoader } from "@/components/YandexAdsLoader";
 import { RouteProgressBar } from "@/components/RouteProgressBar";
 import { BugReportButton } from "@/components/BugReportButton";
@@ -72,6 +73,7 @@ export default function RootLayout({
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>
+        <SiteJsonLd />
         <AppTour />
         <RouteProgressBar />
         <Header />

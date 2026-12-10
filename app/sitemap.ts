@@ -2,6 +2,11 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site-config";
 import { getPublishedCalculators } from "@/lib/calculators/registry";
 import { getPublishedArticles } from "@/lib/articles/registry";
+import { RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { getContentModifiedAt } from "@/lib/content-dates";
+
+// Даты изменения зависят от расчётного года - пересобираем вместе со страницами.
+export const revalidate = 3600;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
@@ -29,6 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const calculatorPages: MetadataRoute.Sitemap = getPublishedCalculators().map((calculator) => ({
     url: `${siteConfig.url}/${calculator.slug}`,
+    lastModified: getContentModifiedAt(RATES_UPDATED_AT),
     changeFrequency: "monthly",
     priority: 0.8,
   }));

@@ -10,7 +10,14 @@ import {
   type Calculator,
 } from "@/lib/calculators/registry";
 import { siteConfig } from "@/lib/site-config";
-import { getMoscowYear, isRatesYearKnown, LAST_RATES_YEAR } from "@/lib/calculators/rates";
+import {
+  getMoscowYear,
+  getRates,
+  isRatesYearKnown,
+  LAST_RATES_YEAR,
+} from "@/lib/calculators/rates";
+import { getCalculatorSummary } from "@/lib/calculators/summaries";
+import { getContentModifiedAt } from "@/lib/content-dates";
 
 type CalculatorPageLayoutProps = {
   calculator: Calculator;
@@ -37,6 +44,8 @@ export function CalculatorPageLayout({
   const category = getCategoryBySlug(calculator.category);
   const related = getRelatedCalculators(calculator.slug);
   const url = `${siteConfig.url}/${calculator.slug}`;
+  const summary = getCalculatorSummary(calculator.slug, getRates());
+  const modifiedAt = getContentModifiedAt(updatedAt);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -60,8 +69,11 @@ export function CalculatorPageLayout({
         description: calculator.description,
         url,
         inLanguage: "ru-RU",
-        datePublished: updatedAt,
-        dateModified: updatedAt,
+        datePublished: siteConfig.publishedAt,
+        dateModified: modifiedAt,
+        ...(summary && { abstract: summary }),
+        isPartOf: { "@id": `${siteConfig.url}/#website` },
+        publisher: { "@id": `${siteConfig.url}/#organization` },
       },
     ],
   };
@@ -78,7 +90,9 @@ export function CalculatorPageLayout({
       </div>
       <article className="mx-auto max-w-6xl px-4 py-6">
         <h1 className="text-2xl font-bold sm:text-3xl">{calculator.title}</h1>
-        <SourceNote updatedAt={updatedAt} sourceLabel={sourceLabel} sourceUrl={sourceUrl} />
+        <SourceNote updatedAt={modifiedAt} sourceLabel={sourceLabel} sourceUrl={sourceUrl} />
+        {/* Краткий ответ: его цитируют поисковики и ИИ-ассистенты (см. lib/calculators/summaries.ts). */}
+        {summary && <p className="mt-4 max-w-3xl leading-relaxed">{summary}</p>}
         {/* Страховка на случай, если 1 января наступило, а значения нового года не внесены в
             lib/calculators/rates.ts: калькуляторы продолжают считать по последнему известному году. */}
         {!isRatesYearKnown() && (
