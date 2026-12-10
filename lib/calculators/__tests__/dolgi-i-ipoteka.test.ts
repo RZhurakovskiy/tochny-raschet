@@ -132,6 +132,33 @@ describe("ипотека", () => {
     expect(term.interestSaved).toBeGreaterThan(payment.interestSaved);
   });
 
+  test("сокращение срока: переплата совпадает с помесячным графиком, последний платёж неполный", () => {
+    // Моделируем график вручную: каждый месяц проценты на остаток, платёж - аннуитет,
+    // последний - только остаток с процентами.
+    const r = calculateMonthlyRate(18);
+    const payment = calculateAnnuityPayment(5_000_000, r, 180);
+    let balance = 5_000_000 - 960_000;
+    let paid = 0;
+    while (balance > 0.005) {
+      const due = balance * (1 + r);
+      const pay = Math.min(payment, due);
+      paid += pay;
+      balance = due - pay;
+    }
+    const sim = simulateExtraPayment(5_000_000, 18, 180, 960_000, "reduceTerm");
+    expect(sim.totalInterestNew).toBeCloseTo(paid - 4_040_000, 2);
+  });
+
+  test("сокращение срока: экономия не уменьшается с ростом доплаты", () => {
+    // Раньше внутри одного срока экономия падала на сумму каждого шага ползунка - «пила».
+    let previous = -1;
+    for (let extra = 0; extra <= 5_000_000; extra += 10_000) {
+      const { interestSaved } = simulateExtraPayment(5_000_000, 18, 180, extra, "reduceTerm");
+      expect(interestSaved).toBeGreaterThanOrEqual(previous);
+      previous = interestSaved;
+    }
+  });
+
   test("досрочный платёж на весь долг закрывает кредит", () => {
     expect(simulateExtraPayment(1_000_000, 12, 120, 1_000_000, "reduceTerm")).toMatchObject({
       payoffComplete: true,

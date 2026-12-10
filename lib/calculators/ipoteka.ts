@@ -88,6 +88,28 @@ export type ExtraPaymentSimulation = {
  * освобождает деньги в моменте). Комиссии/штрафов банка за досрочное погашение нет по закону
  * (ст. 810, 819 ГК РФ - можно погашать досрочно без штрафов), поэтому в расчёте не учитываются.
  */
+/**
+ * Сколько всего заплатит заёмщик, если гасит долг платежом payment за months месяцев, а последний
+ * платёж - только остаток долга с процентами за этот месяц. Считать все months платежей полными
+ * нельзя: последний почти всегда меньше, и тогда переплата завышена на разницу - экономия от
+ * досрочного погашения «пилой» уменьшалась с ростом доплаты внутри одного и того же срока.
+ */
+function totalPaidWithShortLastPayment(
+  principal: number,
+  monthlyRate: number,
+  payment: number,
+  months: number,
+): number {
+  if (months <= 0) return 0;
+  const fullPayments = months - 1;
+  const growth = (1 + monthlyRate) ** fullPayments;
+  const balanceBeforeLast =
+    monthlyRate === 0
+      ? principal - payment * fullPayments
+      : principal * growth - (payment * (growth - 1)) / monthlyRate;
+  return payment * fullPayments + balanceBeforeLast * (1 + monthlyRate);
+}
+
 export function simulateExtraPayment(
   remainingBalance: number,
   annualRatePercent: number,
@@ -116,7 +138,9 @@ export function simulateExtraPayment(
 
   if (strategy === "reduceTerm") {
     const newMonths = calculateMonthsToPayOff(newPrincipal, monthlyRate, originalPayment);
-    const totalInterestNew = originalPayment * newMonths - newPrincipal;
+    const totalInterestNew =
+      totalPaidWithShortLastPayment(newPrincipal, monthlyRate, originalPayment, newMonths) -
+      newPrincipal;
     return {
       strategy,
       newPrincipal,
