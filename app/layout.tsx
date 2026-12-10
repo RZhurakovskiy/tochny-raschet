@@ -9,7 +9,6 @@ import { YandexMetrika } from "@/components/YandexMetrika";
 import { YandexAdsLoader } from "@/components/YandexAdsLoader";
 import { RouteProgressBar } from "@/components/RouteProgressBar";
 import { BugReportButton } from "@/components/BugReportButton";
-import { VkMiniAppProvider } from "@/components/VkMiniAppProvider";
 import { AppTour } from "@/components/AppTour";
 
 /**
@@ -63,7 +62,6 @@ export default function RootLayout({
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>
-        <VkMiniAppProvider />
         <AppTour />
         <RouteProgressBar />
         <Header />

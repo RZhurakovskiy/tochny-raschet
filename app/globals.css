@@ -5,14 +5,6 @@
    настройкой - по умолчанию все посетители видят тёмную тему, светлая только по явному выбору. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* VK Mini Apps can reserve safe-area insets on phones with a cutout or gesture bar. */
-html[data-vk-mini-app] body {
-  padding-top: env(safe-area-inset-top);
-  padding-right: env(safe-area-inset-right);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-}
-
 :root {
   color-scheme: light;
   --background: #ffffff;
@@ -66,6 +58,19 @@ html[data-vk-mini-app] body {
   --animate-logo-wiggle-4: logo-wiggle-d 0.5s ease-in-out;
   --animate-logo-screen-tick: logo-screen-tick 0.6s ease-in-out;
   --animate-meter-wave: meter-wave 1.4s linear infinite;
+  --animate-tour-in: tour-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Появление карточки знакомства с сайтом (AppTour): лёгкий подъём снизу. */
+@keyframes tour-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes route-progress {

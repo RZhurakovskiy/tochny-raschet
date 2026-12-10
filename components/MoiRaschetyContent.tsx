@@ -137,9 +137,9 @@ export function MoiRaschetyContent() {
   const hasHistory = groups.length > 0;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-2xl font-bold sm:text-3xl">Мои расчёты</h1>
-      <p className="mt-2 text-muted">
+      <p className="mt-2 max-w-3xl text-muted">
         Всё, что вы считали на этом сайте, хранится только в этом браузере - без аккаунта и без
         отправки на сервер. На другом устройстве или после очистки данных браузера этот список будет
         пустым.

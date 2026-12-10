@@ -21,7 +21,7 @@ export function ContentSection({ title, highlight = false, children }: ContentSe
       >
         {title}
       </h2>
-      <div className="prose prose-neutral mt-3 max-w-none prose-a:text-accent prose-a:no-underline [&_a:hover]:underline dark:prose-invert">
+      <div className="prose prose-neutral mt-3 max-w-3xl prose-a:text-accent prose-a:no-underline [&_a:hover]:underline dark:prose-invert">
         {children}
       </div>
     </section>

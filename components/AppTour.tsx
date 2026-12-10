@@ -1,112 +1,153 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { APP_VERSION } from "@/lib/app-version";
 
 const TOUR_KEY = `tochny-raschet-tour-${APP_VERSION}`;
-const STEPS = [
+
+const POINTS = [
   {
-    eyebrow: "Добро пожаловать",
-    title: "Все расчёты в одном месте",
-    text: "НДФЛ, отпускные, больничные, алименты, ипотека и другие жизненные задачи собраны в понятных разделах.",
-    icon: "▦",
+    title: "Считает сразу",
+    text: "Результат меняется по мере ввода, рядом формула и ссылка на закон.",
+    icon: <path d="M4 12.5l4.5 4.5L20 6.5" strokeLinecap="round" strokeLinejoin="round" />,
   },
   {
-    eyebrow: "Понятный результат",
-    title: "Считайте и проверяйте",
-    text: "Результат пересчитывается сразу, а рядом есть формула, источник закона и дата последней проверки данных.",
-    icon: "✓",
+    title: "Помнит ваши данные",
+    text: "Зарплата и стаж подставляются в другие калькуляторы. Хранятся только в браузере.",
+    icon: (
+      <>
+        <circle cx="12" cy="8" r="3.5" />
+        <path d="M5 19.5c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" strokeLinecap="round" />
+      </>
+    ),
   },
   {
-    eyebrow: "Ваши расчёты",
-    title: "Сохраняйте и делитесь",
-    text: "Возвращайтесь к последним расчётам, копируйте ссылку и отправляйте готовый результат близким или коллегам.",
-    icon: "↗",
+    title: "Сохраняет расчёты",
+    text: "Последние расчёты лежат в «Моих расчётах», результатом можно поделиться ссылкой.",
+    icon: (
+      <>
+        <path d="M6 4.5h12v15l-6-4-6 4z" strokeLinejoin="round" />
+      </>
+    ),
   },
 ] as const;
 
+function markSeen() {
+  try {
+    window.localStorage.setItem(TOUR_KEY, "seen");
+  } catch {
+    // Карточку всё равно можно закрыть, даже если сохранить выбор не удалось.
+  }
+}
+
+/**
+ * Короткое знакомство с сайтом при первом визите: карточка в углу экрана, которая не перекрывает
+ * страницу и закрывается одним нажатием. Показывается один раз на версию (см. APP_VERSION).
+ */
 export function AppTour() {
-  const [step, setStep] = useState(0);
   const [open, setOpen] = useState(false);
 
+  // Небольшая пауза, чтобы карточка появилась после того, как страница отрисовалась.
   useEffect(() => {
-    try {
-      if (!window.localStorage.getItem(TOUR_KEY)) setOpen(true);
-    } catch {
-      setOpen(true);
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        if (!window.localStorage.getItem(TOUR_KEY)) setOpen(true);
+      } catch {
+        // Без localStorage не показываем: иначе карточка появлялась бы на каждой странице.
+      }
+    }, 600);
+    return () => window.clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        markSeen();
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   function finish() {
-    try {
-      window.localStorage.setItem(TOUR_KEY, "seen");
-    } catch {
-      // The tour can still be dismissed when storage is unavailable.
-    }
+    markSeen();
     setOpen(false);
   }
 
   if (!open) return null;
-  const current = STEPS[step];
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="app-tour-title"
-        className="w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card shadow-2xl"
-      >
-        <div className="relative overflow-hidden bg-gradient-to-br from-accent-soft via-card to-card px-6 pb-7 pt-6">
-          <div className="absolute -right-16 -top-20 h-48 w-48 rounded-full bg-accent/20 blur-2xl" />
-          <div className="relative flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-              {current.eyebrow}
-            </span>
-            <button
-              type="button"
-              onClick={finish}
-              className="text-sm text-muted hover:text-foreground"
-            >
-              Пропустить
-            </button>
-          </div>
-          <div className="relative mt-7 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent text-3xl font-semibold text-accent-foreground shadow-lg">
-            {current.icon}
-          </div>
-          <h2 id="app-tour-title" className="relative mt-6 text-2xl font-bold tracking-tight">
-            {current.title}
+    <section
+      aria-labelledby="app-tour-title"
+      className="fixed inset-x-3 bottom-20 z-40 rounded-2xl border border-border bg-card p-5 shadow-xl shadow-black/20 motion-safe:animate-tour-in sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[23rem] print:hidden"
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium text-muted">Первый раз здесь?</p>
+          <h2 id="app-tour-title" className="mt-1 text-lg font-semibold tracking-tight">
+            Коротко о том, как всё устроено
           </h2>
-          <p className="relative mt-3 text-sm leading-6 text-muted">{current.text}</p>
         </div>
-        <div className="flex items-center justify-between gap-4 px-6 py-5">
-          <div className="flex gap-1.5" aria-label={`Шаг ${step + 1} из ${STEPS.length}`}>
-            {STEPS.map((item, index) => (
-              <span
-                key={item.title}
-                className={`h-1.5 rounded-full transition-all ${index === step ? "w-7 bg-accent" : "w-1.5 bg-border"}`}
-              />
-            ))}
-          </div>
-          {step === STEPS.length - 1 ? (
-            <button
-              type="button"
-              onClick={finish}
-              className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground hover:bg-accent-hover"
-            >
-              Начать
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setStep((value) => value + 1)}
-              className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground hover:bg-accent-hover"
-            >
-              Далее
-            </button>
-          )}
-        </div>
-      </section>
-    </div>
+        <button
+          type="button"
+          onClick={finish}
+          aria-label="Закрыть"
+          className="-mr-1.5 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-accent-soft hover:text-foreground"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <ul className="mt-4 space-y-3.5">
+        {POINTS.map((point) => (
+          <li key={point.title} className="flex gap-3">
+            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-[18px] w-[18px]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                aria-hidden="true"
+              >
+                {point.icon}
+              </svg>
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-medium">{point.title}</p>
+              <p className="mt-0.5 text-sm leading-5 text-muted">{point.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <Link
+          href="/kak-schitaem"
+          onClick={finish}
+          className="text-sm text-muted underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        >
+          Как мы считаем
+        </Link>
+        <button
+          type="button"
+          onClick={finish}
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
+        >
+          Понятно
+        </button>
+      </div>
+    </section>
   );
 }

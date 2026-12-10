@@ -33,7 +33,7 @@ export function Faq({ items }: { items: FaqItem[] }) {
                 +
               </span>
             </summary>
-            <p className="mt-2 text-muted">{item.answer}</p>
+            <p className="mt-2 max-w-3xl text-muted">{item.answer}</p>
           </details>
         ))}
       </div>
