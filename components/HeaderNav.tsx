@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import type { Calculator, Category } from "@/lib/calculators/registry";
@@ -11,14 +12,15 @@ type CategoryWithCalculators = {
 };
 
 /**
- * Полная навигация с выпадающими списками по категориям - для широких экранов. Ряд переносится
- * на вторую строку (flex-wrap), если категории не помещаются в одну - вместо горизontального
- * скролла: пользователь сразу видит все разделы, не пропуская их за краем экрана.
+ * Полная навигация с выпадающими списками по категориям - для широких экранов: строка вкладок
+ * по нижнему краю шапки, текущий раздел подчёркнут. Ряд переносится на вторую строку (flex-wrap),
+ * если категории не помещаются в одну - вместо горизонтального скролла.
  */
 export function DesktopNav({ items }: { items: CategoryWithCalculators[] }) {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const [dropdownPos, setDropdownPos] = useState<{ top: number; left: number } | null>(null);
   const navRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!openSlug) return;
@@ -53,30 +55,33 @@ export function DesktopNav({ items }: { items: CategoryWithCalculators[] }) {
       return;
     }
     const rect = event.currentTarget.getBoundingClientRect();
-    setDropdownPos({ top: rect.bottom, left: rect.left });
+    setDropdownPos({ top: rect.bottom + 6, left: rect.left });
     setOpenSlug(slug);
   }
 
   return (
-    <div className="hidden min-w-0 sm:block">
+    <div className="hidden min-w-0 lg:block">
+      {/* -mb-px: подчёркивание активной вкладки ложится на нижнюю границу шапки. */}
       <nav
         ref={navRef}
         aria-label="Разделы калькуляторов"
-        className="flex flex-wrap gap-1 rounded-2xl border border-border/70 bg-card/60 p-1 text-sm shadow-sm"
+        className="-mb-px flex flex-wrap gap-x-6 text-sm"
       >
         {items.map(({ category, calculators }) => {
           const isOpen = openSlug === category.slug;
+          const isCurrent = calculators.some((calculator) => pathname === `/${calculator.slug}`);
           return (
             <div key={category.slug} className="shrink-0">
               <button
                 type="button"
                 aria-expanded={isOpen}
                 aria-haspopup="true"
+                aria-current={isCurrent ? "page" : undefined}
                 onClick={(event) => toggleCategory(category.slug, event)}
-                className={`cursor-pointer whitespace-nowrap rounded-xl px-3 py-2 transition-all ${
-                  isOpen
-                    ? "bg-accent text-accent-foreground shadow-sm"
-                    : "text-muted hover:bg-accent-soft hover:text-accent-soft-foreground"
+                className={`cursor-pointer whitespace-nowrap border-b-2 py-3 font-medium transition-colors ${
+                  isOpen || isCurrent
+                    ? "border-accent text-foreground"
+                    : "border-transparent text-foreground/70 hover:border-border hover:text-foreground"
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5">
@@ -84,7 +89,7 @@ export function DesktopNav({ items }: { items: CategoryWithCalculators[] }) {
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 16 16"
-                    className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                    className={`h-3.5 w-3.5 text-muted transition-transform ${isOpen ? "rotate-180" : ""}`}
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="1.5"
@@ -98,7 +103,7 @@ export function DesktopNav({ items }: { items: CategoryWithCalculators[] }) {
                   // fixed с координатами от getBoundingClientRect() - не зависит от того, на какой
                   // из перенесённых строк ряда категорий стоит кнопка, и не клиппится overflow
                   // родителя.
-                  className="fixed z-20 min-w-60 rounded-2xl border border-border bg-card/95 p-2 shadow-xl backdrop-blur"
+                  className="fixed z-20 min-w-64 rounded-xl border border-border bg-card p-1.5 shadow-lg"
                   style={{ top: dropdownPos.top, left: dropdownPos.left }}
                 >
                   {calculators.map((calculator) => (
@@ -106,7 +111,8 @@ export function DesktopNav({ items }: { items: CategoryWithCalculators[] }) {
                       <Link
                         href={`/${calculator.slug}`}
                         onClick={() => setOpenSlug(null)}
-                        className="block rounded-xl px-3 py-2.5 text-muted transition-colors hover:bg-accent-soft hover:text-accent-soft-foreground"
+                        aria-current={pathname === `/${calculator.slug}` ? "page" : undefined}
+                        className="block rounded-lg px-3 py-2 text-foreground/80 transition-colors hover:bg-accent-soft hover:text-accent-soft-foreground aria-[current=page]:font-medium aria-[current=page]:text-accent"
                       >
                         {calculator.shortTitle}
                       </Link>
@@ -160,14 +166,14 @@ export function MobileNav({ items }: { items: CategoryWithCalculators[] }) {
   }, [menuOpen]);
 
   return (
-    <div ref={containerRef} className="relative sm:hidden">
+    <div ref={containerRef} className="relative lg:hidden">
       <button
         type="button"
         aria-expanded={menuOpen}
         aria-haspopup="true"
         aria-label={menuOpen ? "Закрыть меню разделов" : "Открыть меню разделов"}
         onClick={toggleMenu}
-        className="flex h-10 w-10 items-center justify-center rounded-xl border border-border/70 bg-card/60 text-muted shadow-sm transition-colors hover:bg-accent-soft hover:text-accent-soft-foreground"
+        className="flex h-10 w-10 items-center justify-center rounded-lg border border-border text-foreground/80 transition-colors hover:bg-accent-soft hover:text-accent-soft-foreground"
       >
         {menuOpen ? (
           <svg

@@ -12,7 +12,8 @@ export function Header() {
 
   return (
     <header className="border-b border-border print:hidden">
-      <div className="mx-auto max-w-6xl px-4 py-4">
+      {/* Снизу без отступа на широких экранах: строка разделов стоит на нижней границе шапки. */}
+      <div className="mx-auto max-w-6xl px-4 pt-4 pb-4 lg:pb-0">
         {/* Верхняя строка: лого + служебные ссылки. Разделы калькуляторов - строкой ниже, а не
             в этом же ряду, чтобы не тесниться со "Статьи" и не уходить в горизонтальный
             скролл - вместо этого ряд категорий сам переносится на вторую строку при нехватке места. */}
@@ -37,7 +38,7 @@ export function Header() {
             <ThemeToggle />
           </div>
         </div>
-        <div className="mt-3">
+        <div className="lg:mt-2">
           <DesktopNav items={items} />
         </div>
       </div>
