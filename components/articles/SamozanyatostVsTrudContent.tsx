@@ -1,7 +1,17 @@
 import Link from "next/link";
 import { ContentSection } from "@/components/ContentSection";
+import { SICK_LEAVE_INSURANCE_MONTHLY_CONTRIBUTION_2026 as SICK_LEAVE_CONTRIBUTION } from "@/lib/calculators/constants";
+import { getRates } from "@/lib/calculators/rates";
+import { formatKopecks, formatNumber } from "@/lib/format";
+
+/** Округление до сотни для «примерно …» в тексте. */
+const roundToHundred = (value: number) => Math.round(value / 100) * 100;
 
 export function SamozanyatostVsTrudContent() {
+  const rates = getRates();
+  const pensionMonthly = rates.voluntaryPensionAnnual / 12;
+  /** «Около N ₽ в месяц» - с точностью до десятков рублей. */
+  const pensionMonthlyApprox = formatNumber(Math.round(pensionMonthly / 10) * 10);
   return (
     <>
       <ContentSection title="Разница не только в налоге">
@@ -75,8 +85,10 @@ export function SamozanyatostVsTrudContent() {
           Мы намеренно не переводим это в рубли будущей пенсии — предсказать её точный размер
           нельзя: он зависит от будущих законов и от стоимости пенсионного балла на момент вашего
           выхода на пенсию, которая тоже будет другой. Вместо этого — цена страховки сейчас:
-          минимальный годовой взнос в 2026 году — 71 525 ₽ (около 5 960 ₽ в месяц), это даёт год
-          страхового стажа и 1,09 пенсионного балла.
+          минимальный годовой взнос в {rates.year} году —{" "}
+          {formatKopecks(rates.voluntaryPensionAnnual)} ₽ (около {pensionMonthlyApprox} ₽ в месяц),
+          это даёт год страхового стажа и {formatNumber(rates.voluntaryPensionPoints)} пенсионного
+          балла.
         </p>
       </ContentSection>
 
@@ -84,11 +96,14 @@ export function SamozanyatostVsTrudContent() {
         <p>
           Если самозанятый хочет закрыть тот же базовый пакет, что есть у трудоустроенного «по
           умолчанию» — страховой стаж на пенсию и право на больничный — ориентировочная цена
-          вопроса: около 5 960 ₽ в месяц на пенсионные взносы плюс 1 344–1 920 ₽ в месяц на
-          страхование по больничному, то есть примерно 7 300–7 900 ₽ в месяц. Плюс отпуск, который
-          придётся либо закладывать в свою ставку заранее, либо брать без оплаты. Это не довод «за»
-          или «против» — просто реальная цена того, что при трудоустройстве уже включено и не
-          требует отдельных решений.
+          вопроса: около {pensionMonthlyApprox} ₽ в месяц на пенсионные взносы плюс{" "}
+          {formatNumber(SICK_LEAVE_CONTRIBUTION.low)}–{formatNumber(SICK_LEAVE_CONTRIBUTION.high)} ₽
+          в месяц на страхование по больничному, то есть примерно{" "}
+          {formatNumber(roundToHundred(pensionMonthly + SICK_LEAVE_CONTRIBUTION.low))}–
+          {formatNumber(roundToHundred(pensionMonthly + SICK_LEAVE_CONTRIBUTION.high))} ₽ в месяц.
+          Плюс отпуск, который придётся либо закладывать в свою ставку заранее, либо брать без
+          оплаты. Это не довод «за» или «против» — просто реальная цена того, что при
+          трудоустройстве уже включено и не требует отдельных решений.
         </p>
       </ContentSection>
     </>

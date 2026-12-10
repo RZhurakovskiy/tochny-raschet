@@ -6,10 +6,10 @@ import { CalculatorPageLayout } from "@/components/CalculatorPageLayout";
 import { ContentSection } from "@/components/ContentSection";
 import { LawLink } from "@/components/LawLink";
 import { PeniCalculatorForm } from "@/components/calculators/PeniCalculatorForm";
-import { CBR_KEY_RATE_2026, RATES_UPDATED_AT } from "@/lib/calculators/constants";
+import { CBR_KEY_RATE, CBR_KEY_RATE_SINCE, RATES_UPDATED_AT } from "@/lib/calculators/constants";
 import { getRates, getRatesYear } from "@/lib/calculators/rates";
 import { calculateUtilityPenalty } from "@/lib/calculators/peni";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDate } from "@/lib/format";
 
 const calculator = getCalculatorBySlug("peni")!;
 
@@ -28,8 +28,8 @@ export function generateMetadata(): Metadata {
 export default function PeniPage() {
   const cap = getRates().utilityPenaltyKeyRateCap;
   const utilityPenalty = (debt: number, days: number) =>
-    formatCurrency(calculateUtilityPenalty(debt, days, CBR_KEY_RATE_2026, cap).totalPenalty);
-  const example = calculateUtilityPenalty(10_000, 120, CBR_KEY_RATE_2026, cap);
+    formatCurrency(calculateUtilityPenalty(debt, days, CBR_KEY_RATE, cap).totalPenalty);
+  const example = calculateUtilityPenalty(10_000, 120, CBR_KEY_RATE, cap);
   const exampleRate = `${formatPercent(example.effectiveKeyRate)}%`;
   const capText =
     cap === null
@@ -54,7 +54,7 @@ export default function PeniPage() {
         {
           question: "Какую ключевую ставку использовать?",
           answer:
-            "Калькулятор предзаполняет значение с 27 июля 2026 года (14,00%). Ставка меняется на каждом заседании Совета директоров Банка России (следующее — 18.12.2026) — сверьтесь на cbr.ru и при необходимости введите своё." +
+            `Калькулятор предзаполняет ставку, действующую с ${formatDate(CBR_KEY_RATE_SINCE)} - ${formatPercent(CBR_KEY_RATE)}%. Ставка меняется после заседаний Совета директоров Банка России - сверьтесь на cbr.ru и при необходимости введите своё.` +
             (cap === null
               ? ""
               : " Для пеней ЖКХ до 01.01.2027 всё равно применяется потолок 9,5%."),
@@ -112,7 +112,7 @@ export default function PeniPage() {
               Правительства РФ от 18.03.2025 № 329.{" "}
               {cap === null
                 ? "С 2027 года этого ограничения нет, и пеня считается по текущей ключевой ставке."
-                : `Поэтому при ставке ЦБ ${formatPercent(CBR_KEY_RATE_2026)}% калькулятор ЖКХ считает по ${formatPercent(cap)}%.`}
+                : `Поэтому при ставке ЦБ ${formatPercent(CBR_KEY_RATE)}% калькулятор ЖКХ считает по ${formatPercent(cap)}%.`}
             </p>
           </ContentSection>
           <ContentSection title="Пример расчёта" highlight>

@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ContentSection } from "@/components/ContentSection";
+import { getRates } from "@/lib/calculators/rates";
+import { formatKopecks } from "@/lib/format";
 
 export function DekretIPosobiyaContent() {
+  const rates = getRates();
   return (
     <>
       <ContentSection title="Хронология: что за чем идёт">
@@ -45,9 +48,11 @@ export function DekretIPosobiyaContent() {
         </p>
         <p>
           Размер пособия - 40% среднего заработка (тот же принцип СДЗ, что и у декретных и
-          больничного), но с собственными границами: минимум в 2026 году - 10 837,20 ₽, максимум -
-          83 021,18 ₽ в месяц, независимо от фактического заработка. Оформляет и платит пособие
-          обычно работодатель (для неработающих - СФР напрямую).
+          больничного), но с собственными границами: минимум в {rates.year} году -{" "}
+          {formatKopecks(rates.minChildCareAllowance)} ₽, максимум -{" "}
+          {formatKopecks(rates.maxChildCareAllowance)} ₽ в месяц, независимо от фактического
+          заработка. Оформляет и платит пособие обычно работодатель (для неработающих - СФР
+          напрямую).
         </p>
       </ContentSection>
 
