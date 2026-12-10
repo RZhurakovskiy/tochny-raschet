@@ -12,17 +12,19 @@ import { BugReportButton } from "@/components/BugReportButton";
 import { AppTour } from "@/components/AppTour";
 
 /**
- * Применяет сохранённую тему до первой отрисовки, чтобы избежать мигания. По умолчанию —
- * тёмная тема для всех, независимо от системных настроек; светлая включается только если
- * пользователь сам переключил её раньше (ThemeToggle сохраняет выбор в localStorage).
+ * Применяет сохранённую тему до первой отрисовки, чтобы избежать мигания. Варианты в localStorage
+ * ("theme"): "light", "dark" или "system" (по настройке устройства). Без сохранённого выбора -
+ * тёмная тема. Те же правила использует ThemeToggle.
  */
 const THEME_INIT_SCRIPT = `
   try {
-    if (localStorage.getItem('theme') !== 'light') {
-      document.documentElement.classList.add('dark');
-    }
+    var theme = localStorage.getItem("theme");
+    var dark = theme === "system"
+      ? window.matchMedia("(prefers-color-scheme: dark)").matches
+      : theme !== "light";
+    if (dark) document.documentElement.classList.add("dark");
   } catch (e) {
-    document.documentElement.classList.add('dark');
+    document.documentElement.classList.add("dark");
   }
 `;
 

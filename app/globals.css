@@ -1,8 +1,8 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* Тёмная тема включается явным классом .dark на <html> (через ThemeToggle), а не системной
-   настройкой - по умолчанию все посетители видят тёмную тему, светлая только по явному выбору. */
+/* Тёмная тема включается классом .dark на <html>. Его ставят THEME_INIT_SCRIPT (app/layout.tsx) и
+   ThemeToggle по выбору пользователя: светлая, тёмная или как в системе; по умолчанию - тёмная. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
