@@ -6,7 +6,6 @@ import { AddToCalendarButton } from "@/components/AddToCalendarButton";
 import { CalculationBreakdown } from "@/components/CalculationBreakdown";
 import { DateField } from "@/components/DateField";
 import { reachGoal } from "@/lib/analytics";
-import { formatDate } from "@/lib/format";
 import { loadProfile, saveProfileValue, clearProfile, type ProfileValues } from "@/lib/profile";
 import { renderResultCard } from "@/lib/resultCard";
 import { siteConfig } from "@/lib/site-config";
@@ -276,26 +275,6 @@ function resultAsText(result: CalculationResult): string {
   return result.lines.map((line) => `${line.label}: ${line.value}`).join("\n");
 }
 
-/**
- * Значение поля как читаемый текст - для печатной версии. Не переиспользует сами интерактивные
- * элементы (стилизованные radio-чипы держат состояние "выбрано" через цвет фона, который браузеры
- * по умолчанию не печатают) - поэтому печатная версия строится отдельным текстовым списком, а не
- * скрытием/показом обычной формы.
- */
-function formatFieldValueForPrint(
-  field: CalculatorField,
-  value: string | number | boolean,
-): string | null {
-  if (field.type === "checkbox") return value ? "да" : "нет";
-  if (value === "" || value === undefined) return null;
-  if (field.type === "select" || field.type === "radio") {
-    return field.options.find((option) => option.value === value)?.label ?? String(value);
-  }
-  if (field.type === "number") return field.unit ? `${value} ${field.unit}` : String(value);
-  if (field.type === "date") return formatDate(value as string);
-  return String(value);
-}
-
 const historyTimeFormatter = new Intl.DateTimeFormat("ru-RU", {
   dateStyle: "short",
   timeStyle: "short",
@@ -362,10 +341,6 @@ export function Calculator({
         setTimeout(() => setLinkCopied(false), 2000);
       })
       .catch(() => {});
-  }
-
-  function printResult() {
-    window.print();
   }
 
   function copyResultText() {
@@ -572,20 +547,6 @@ export function Calculator({
 
   return (
     <div>
-      {/* Печатная версия введённых данных - текстом, а не самой формой (см. formatFieldValueForPrint). */}
-      <dl className="hidden print:block">
-        {fields.map((field) => {
-          const display = formatFieldValueForPrint(field, values[field.id]);
-          if (display === null) return null;
-          return (
-            <div key={field.id} className="flex gap-2 py-0.5 text-sm">
-              <dt className="text-muted">{field.label}:</dt>
-              <dd>{display}</dd>
-            </div>
-          );
-        })}
-      </dl>
-
       {/* Форма и результат нарочно уже, чем статья: колонка шириной с сами поля ввода читается
           и заполняется быстрее, чем поля, растянутые на всю ширину текстового контейнера. */}
       <div className="max-w-2xl print:max-w-none">
@@ -808,13 +769,6 @@ export function Calculator({
                 className="text-sm text-accent hover:underline disabled:opacity-60"
               >
                 {cardBusy ? "Готовим картинку…" : "Скачать картинку с результатом"}
-              </button>
-              <button
-                type="button"
-                onClick={printResult}
-                className="text-sm text-accent hover:underline"
-              >
-                Распечатать / сохранить PDF
               </button>
               {result.calendarReminder && <AddToCalendarButton {...result.calendarReminder} />}
             </div>
