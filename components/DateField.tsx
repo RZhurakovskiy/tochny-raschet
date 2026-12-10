@@ -159,9 +159,15 @@ export function DateField({
       // сторон, например короткий мобильный экран) остаёмся снизу и просто прижимаем к вьюпорту.
       const openUp = spaceBelow < popoverHeight + VIEWPORT_MARGIN && spaceAbove > spaceBelow;
       const rawTop = openUp ? rect.top - popoverHeight - POPOVER_GAP : rect.bottom + POPOVER_GAP;
-      const maxTop = Math.max(window.innerHeight - popoverHeight - VIEWPORT_MARGIN, VIEWPORT_MARGIN);
+      const maxTop = Math.max(
+        window.innerHeight - popoverHeight - VIEWPORT_MARGIN,
+        VIEWPORT_MARGIN,
+      );
       const top = Math.min(Math.max(rawTop, VIEWPORT_MARGIN), maxTop);
-      const maxLeft = Math.max(window.innerWidth - POPOVER_WIDTH - VIEWPORT_MARGIN, VIEWPORT_MARGIN);
+      const maxLeft = Math.max(
+        window.innerWidth - POPOVER_WIDTH - VIEWPORT_MARGIN,
+        VIEWPORT_MARGIN,
+      );
       const left = Math.min(Math.max(rect.left, VIEWPORT_MARGIN), maxLeft);
       setCoords({ top, left });
     }
@@ -250,7 +256,9 @@ export function DateField({
               <div className="flex items-center justify-between">
                 <button
                   type="button"
-                  onClick={() => setViewMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
+                  onClick={() =>
+                    setViewMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))
+                  }
                   aria-label="Предыдущий месяц"
                   className="rounded-md p-1.5 text-muted hover:bg-accent-soft hover:text-accent-soft-foreground"
                 >
@@ -259,7 +267,9 @@ export function DateField({
                 <span className="text-sm font-medium">{monthLabel}</span>
                 <button
                   type="button"
-                  onClick={() => setViewMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
+                  onClick={() =>
+                    setViewMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))
+                  }
                   aria-label="Следующий месяц"
                   className="rounded-md p-1.5 text-muted hover:bg-accent-soft hover:text-accent-soft-foreground"
                 >

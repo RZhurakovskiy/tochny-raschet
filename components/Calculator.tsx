@@ -217,13 +217,31 @@ function parseValueFromParam(
  */
 export const CALCULATOR_URL_SYNC_EVENT = "calculator-url-sync";
 
-/** Обновляет query-строку в адресной строке под текущие значения полей, не трогая чужие параметры (например, ?mode=). */
+/**
+ * Query-строка, которую последней записал сам калькулятор. Если форма монтируется заново на той
+ * же странице (например, при переключении вкладок «Пеня по налогам» / «Пеня по ЖКХ») и видит в
+ * адресе ровно её, значения пришли не по чужой ссылке, а из этой же сессии - плашку «заполнено из
+ * ссылки» показывать не нужно. Переменная модульная, поэтому при перезагрузке страницы
+ * сбрасывается, и ссылка, открытая заново, по-прежнему опознаётся как ссылка.
+ */
+let lastSyncedSearch: string | null = null;
+
+/**
+ * Обновляет query-строку в адресной строке под текущие значения полей, не трогая чужие параметры
+ * (например, ?mode=). Значения по умолчанию в адрес не пишутся: иначе одно открытие страницы
+ * превращало адрес в «ссылку на расчёт» (?keyRatePercent=14), и после обновления страницы
+ * появлялась плашка «заполнено из ссылки», хотя человек ничего не вводил.
+ */
 function syncValuesToUrl(fields: CalculatorField[], values: CalculatorValues) {
   const params = new URLSearchParams(window.location.search);
+  const defaults = initialValues(fields);
   for (const field of fields) {
     const value = values[field.id];
     const isEmpty =
-      value === "" || value === undefined || (field.type === "checkbox" && value === false);
+      value === "" ||
+      value === undefined ||
+      (field.type === "checkbox" && value === false) ||
+      value === defaults[field.id];
     if (isEmpty) {
       params.delete(field.id);
     } else {
@@ -233,6 +251,7 @@ function syncValuesToUrl(fields: CalculatorField[], values: CalculatorValues) {
   const query = params.toString();
   const url = `${window.location.pathname}${query ? `?${query}` : ""}`;
   window.history.replaceState(null, "", url);
+  lastSyncedSearch = window.location.search;
   window.dispatchEvent(new Event(CALCULATOR_URL_SYNC_EVENT));
 }
 
@@ -437,6 +456,7 @@ export function Calculator({
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const urlWrittenByThisSession = window.location.search === lastSyncedSearch;
     const touchedIds: string[] = [];
     const urlTouchedIds: string[] = [];
     const profileTouchedIds: string[] = [];
@@ -478,7 +498,7 @@ export function Calculator({
       });
     }
     if (profileTouchedIds.length > 0) setPrefilledFromProfile(true);
-    if (urlTouchedIds.length > 0) {
+    if (urlTouchedIds.length > 0 && !urlWrittenByThisSession) {
       urlRestoredFieldIds.current = urlTouchedIds;
       setRestoredFromUrl(true);
     }
@@ -553,7 +573,11 @@ export function Calculator({
         {prefilledFromProfile && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent-soft bg-accent-soft px-3 py-2 text-sm text-accent-soft-foreground print:hidden">
             <span>Часть полей заполнена по данным, которые вы вводили в других калькуляторах.</span>
-            <button type="button" onClick={forgetProfile} className="font-medium underline shrink-0">
+            <button
+              type="button"
+              onClick={forgetProfile}
+              className="font-medium underline shrink-0"
+            >
               Не использовать
             </button>
           </div>
@@ -578,234 +602,245 @@ export function Calculator({
         {/* number/select идут по 2 в ряд от sm и шире - экономит вертикальный скролл для коротких
             однотипных полей. radio/checkbox/date (длинные подсказки, варианты) - на всю ширину. */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-x-4 print:hidden">
-        {fields.map((field) => {
-          const inputId = `${formId}-${field.id}`;
-          const errorId = `${inputId}-error`;
-          const error = visibleFieldErrors[field.id];
+          {fields.map((field) => {
+            const inputId = `${formId}-${field.id}`;
+            const errorId = `${inputId}-error`;
+            const error = visibleFieldErrors[field.id];
 
-          if (field.type === "checkbox") {
-            return (
-              <label key={field.id} className="flex items-center gap-2 text-sm sm:col-span-2">
-                <input
-                  type="checkbox"
-                  checked={values[field.id] as boolean}
-                  onChange={(e) => updateValue(field.id, e.target.checked)}
-                  className="h-4 w-4 rounded border-border accent-accent"
-                />
-                {field.label}
-              </label>
-            );
-          }
-
-          if (field.type === "radio") {
-            return (
-              <fieldset key={field.id} className="sm:col-span-2">
-                <legend className="text-sm font-medium">{field.label}</legend>
-                {field.hint && <p className="mt-0.5 text-xs text-muted">{field.hint}</p>}
-                <div className="mt-1.5 flex flex-wrap gap-2">
-                  {field.options.map((option) => {
-                    const checked = values[field.id] === option.value;
-                    return (
-                      <label
-                        key={option.value}
-                        className={`cursor-pointer rounded-lg border px-3 py-2 text-sm transition-colors ${
-                          checked
-                            ? "border-accent bg-accent text-accent-foreground"
-                            : "border-border hover:border-accent"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name={inputId}
-                          value={option.value}
-                          checked={checked}
-                          onChange={() => updateValue(field.id, option.value)}
-                          className="sr-only"
-                        />
-                        {option.label}
-                      </label>
-                    );
-                  })}
+            if (field.type === "checkbox") {
+              const hintId = `${inputId}-hint`;
+              return (
+                <div key={field.id} className="sm:col-span-2">
+                  <label className="flex items-start gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={values[field.id] as boolean}
+                      onChange={(e) => updateValue(field.id, e.target.checked)}
+                      aria-describedby={field.hint ? hintId : undefined}
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-accent"
+                    />
+                    {field.label}
+                  </label>
+                  {field.hint && (
+                    <p id={hintId} className="mt-1 pl-6 text-xs text-muted">
+                      {field.hint}
+                    </p>
+                  )}
                 </div>
-              </fieldset>
-            );
-          }
+              );
+            }
 
-          return (
-            <div
-              key={field.id}
-              className={`flex flex-col${field.type === "date" || field.fullWidth ? " sm:col-span-2" : ""}`}
-            >
-              <label htmlFor={inputId} className="block text-sm font-medium">
-                {field.label}
-              </label>
-              {field.hint && <p className="mt-0.5 text-xs text-muted">{field.hint}</p>}
-              {/* flex-1 + justify-end: если у соседнего поля в паре (2 в ряд, см. выше) подсказка
+            if (field.type === "radio") {
+              return (
+                <fieldset key={field.id} className="sm:col-span-2">
+                  <legend className="text-sm font-medium">{field.label}</legend>
+                  {field.hint && <p className="mt-0.5 text-xs text-muted">{field.hint}</p>}
+                  <div className="mt-1.5 flex flex-wrap gap-2">
+                    {field.options.map((option) => {
+                      const checked = values[field.id] === option.value;
+                      return (
+                        <label
+                          key={option.value}
+                          className={`cursor-pointer rounded-lg border px-3 py-2 text-sm transition-colors ${
+                            checked
+                              ? "border-accent bg-accent text-accent-foreground"
+                              : "border-border hover:border-accent"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name={inputId}
+                            value={option.value}
+                            checked={checked}
+                            onChange={() => updateValue(field.id, option.value)}
+                            className="sr-only"
+                          />
+                          {option.label}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              );
+            }
+
+            return (
+              <div
+                key={field.id}
+                className={`flex flex-col${field.type === "date" || field.fullWidth ? " sm:col-span-2" : ""}`}
+              >
+                <label htmlFor={inputId} className="block text-sm font-medium">
+                  {field.label}
+                </label>
+                {field.hint && <p className="mt-0.5 text-xs text-muted">{field.hint}</p>}
+                {/* flex-1 + justify-end: если у соседнего поля в паре (2 в ряд, см. выше) подсказка
                   длиннее и заняла больше строк, инпут всё равно остаётся на одной высоте с ним -
                   а не проваливается из-за разной высоты текста над ним. */}
-              <div className="mt-1.5 flex flex-1 flex-col justify-end">
-                {field.type === "number" ? (
-                  <div className="relative">
-                    <input
+                <div className="mt-1.5 flex flex-1 flex-col justify-end">
+                  {field.type === "number" ? (
+                    <div className="relative">
+                      <input
+                        id={inputId}
+                        type="number"
+                        inputMode="decimal"
+                        min={field.min}
+                        max={field.max}
+                        step={field.step ?? "any"}
+                        placeholder={field.placeholder}
+                        value={values[field.id] as number | string}
+                        onChange={(e) =>
+                          updateValue(field.id, e.target.value === "" ? "" : Number(e.target.value))
+                        }
+                        aria-invalid={Boolean(error)}
+                        aria-describedby={error ? errorId : undefined}
+                        className={inputClasses + (field.unit ? " pr-12" : "")}
+                      />
+                      {field.unit && (
+                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted">
+                          {field.unit}
+                        </span>
+                      )}
+                    </div>
+                  ) : field.type === "date" ? (
+                    <DateField
                       id={inputId}
-                      type="number"
-                      inputMode="decimal"
                       min={field.min}
                       max={field.max}
-                      step={field.step ?? "any"}
-                      placeholder={field.placeholder}
-                      value={values[field.id] as number | string}
-                      onChange={(e) =>
-                        updateValue(field.id, e.target.value === "" ? "" : Number(e.target.value))
-                      }
-                      aria-invalid={Boolean(error)}
-                      aria-describedby={error ? errorId : undefined}
-                      className={inputClasses + (field.unit ? " pr-12" : "")}
+                      value={values[field.id] as string}
+                      onChange={(next) => updateValue(field.id, next)}
+                      invalid={Boolean(error)}
+                      describedBy={error ? errorId : undefined}
                     />
-                    {field.unit && (
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted">
-                        {field.unit}
-                      </span>
-                    )}
-                  </div>
-                ) : field.type === "date" ? (
-                  <DateField
-                    id={inputId}
-                    min={field.min}
-                    max={field.max}
-                    value={values[field.id] as string}
-                    onChange={(next) => updateValue(field.id, next)}
-                    invalid={Boolean(error)}
-                    describedBy={error ? errorId : undefined}
-                  />
-                ) : (
-                  <select
-                    id={inputId}
-                    value={values[field.id] as string}
-                    onChange={(e) => updateValue(field.id, e.target.value)}
-                    className={inputClasses}
-                  >
-                    {field.options.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
+                  ) : (
+                    <select
+                      id={inputId}
+                      value={values[field.id] as string}
+                      onChange={(e) => updateValue(field.id, e.target.value)}
+                      className={inputClasses}
+                    >
+                      {field.options.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+                {error && (
+                  <p id={errorId} className="mt-1 text-xs text-danger">
+                    {error}
+                  </p>
                 )}
               </div>
-              {error && (
-                <p id={errorId} className="mt-1 text-xs text-danger">
-                  {error}
-                </p>
-              )}
-            </div>
-          );
-        })}
+            );
+          })}
         </div>
 
         {result && (
-        <div className="mt-6" aria-live="polite">
-          {result.ok ? (
-            <dl className="divide-y divide-border overflow-hidden rounded-xl border border-border shadow-sm">
-              {result.lines.map((line, index) => (
-                <div
-                  key={index}
-                  className={`flex items-center justify-between gap-4 px-4 py-3 ${
-                    line.emphasis ? "bg-accent-soft" : ""
-                  }`}
-                >
-                  <div>
-                    <dt
+          <div className="mt-6" aria-live="polite">
+            {result.ok ? (
+              <dl className="divide-y divide-border overflow-hidden rounded-xl border border-border shadow-sm">
+                {result.lines.map((line, index) => (
+                  <div
+                    key={index}
+                    className={`flex items-center justify-between gap-4 px-4 py-3 ${
+                      line.emphasis ? "bg-accent-soft" : ""
+                    }`}
+                  >
+                    <div>
+                      <dt
+                        className={
+                          line.emphasis
+                            ? "font-semibold text-accent-soft-foreground"
+                            : "text-sm text-muted"
+                        }
+                      >
+                        {line.label}
+                      </dt>
+                      {line.hint && <dd className="mt-0.5 text-xs text-muted">{line.hint}</dd>}
+                    </div>
+                    <dd
                       className={
                         line.emphasis
-                          ? "font-semibold text-accent-soft-foreground"
-                          : "text-sm text-muted"
+                          ? "text-lg font-bold text-accent-soft-foreground"
+                          : "text-base"
                       }
                     >
-                      {line.label}
-                    </dt>
-                    {line.hint && <dd className="mt-0.5 text-xs text-muted">{line.hint}</dd>}
+                      {line.value}
+                    </dd>
                   </div>
-                  <dd
-                    className={
-                      line.emphasis ? "text-lg font-bold text-accent-soft-foreground" : "text-base"
-                    }
-                  >
-                    {line.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-          {result.ok && result.breakdown && <CalculationBreakdown steps={result.breakdown} />}
-          {!result.ok && (
-            <p
-              role="alert"
-              className="rounded-lg border border-danger bg-danger-soft px-4 py-3 text-sm text-danger"
-            >
-              {result.error}
-            </p>
-          )}
-          {result.ok && (
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 print:hidden">
-              <button
-                type="button"
-                onClick={copyLink}
-                className="text-sm text-accent hover:underline"
+                ))}
+              </dl>
+            ) : null}
+            {result.ok && result.breakdown && <CalculationBreakdown steps={result.breakdown} />}
+            {!result.ok && (
+              <p
+                role="alert"
+                className="rounded-lg border border-danger bg-danger-soft px-4 py-3 text-sm text-danger"
               >
-                {linkCopied ? "Ссылка скопирована ✓" : "Скопировать ссылку на этот расчёт"}
-              </button>
-              <button
-                type="button"
-                onClick={copyResultText}
-                className="text-sm text-accent hover:underline"
-              >
-                {resultCopied ? "Результат скопирован ✓" : "Скопировать результат"}
-              </button>
-              <button
-                type="button"
-                onClick={shareResultCard}
-                disabled={cardBusy}
-                className="text-sm text-accent hover:underline disabled:opacity-60"
-              >
-                {cardBusy ? "Готовим картинку…" : "Скачать картинку с результатом"}
-              </button>
-              {result.calendarReminder && <AddToCalendarButton {...result.calendarReminder} />}
-            </div>
-          )}
-        </div>
-      )}
-
-      {history.length > 0 && (
-        <div className="mt-6 rounded-xl border border-border p-4 print:hidden">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">История расчётов</h3>
-            <button
-              type="button"
-              onClick={clearHistory}
-              className="text-xs text-muted hover:text-danger"
-            >
-              Очистить
-            </button>
-          </div>
-          <ul className="mt-2 space-y-1">
-            {history.map((entry) => (
-              <li key={entry.id}>
+                {result.error}
+              </p>
+            )}
+            {result.ok && (
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 print:hidden">
                 <button
                   type="button"
-                  onClick={() => restoreFromHistory(entry)}
-                  className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent-soft"
+                  onClick={copyLink}
+                  className="text-sm text-accent hover:underline"
                 >
-                  <span className="truncate">{entry.summary}</span>
-                  <span className="shrink-0 text-xs text-muted">
-                    {historyTimeFormatter.format(new Date(entry.savedAt))}
-                  </span>
+                  {linkCopied ? "Ссылка скопирована ✓" : "Скопировать ссылку на этот расчёт"}
                 </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+                <button
+                  type="button"
+                  onClick={copyResultText}
+                  className="text-sm text-accent hover:underline"
+                >
+                  {resultCopied ? "Результат скопирован ✓" : "Скопировать результат"}
+                </button>
+                <button
+                  type="button"
+                  onClick={shareResultCard}
+                  disabled={cardBusy}
+                  className="text-sm text-accent hover:underline disabled:opacity-60"
+                >
+                  {cardBusy ? "Готовим картинку…" : "Скачать картинку с результатом"}
+                </button>
+                {result.calendarReminder && <AddToCalendarButton {...result.calendarReminder} />}
+              </div>
+            )}
+          </div>
+        )}
+
+        {history.length > 0 && (
+          <div className="mt-6 rounded-xl border border-border p-4 print:hidden">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">История расчётов</h3>
+              <button
+                type="button"
+                onClick={clearHistory}
+                className="text-xs text-muted hover:text-danger"
+              >
+                Очистить
+              </button>
+            </div>
+            <ul className="mt-2 space-y-1">
+              {history.map((entry) => (
+                <li key={entry.id}>
+                  <button
+                    type="button"
+                    onClick={() => restoreFromHistory(entry)}
+                    className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent-soft"
+                  >
+                    <span className="truncate">{entry.summary}</span>
+                    <span className="shrink-0 text-xs text-muted">
+                      {historyTimeFormatter.format(new Date(entry.savedAt))}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );

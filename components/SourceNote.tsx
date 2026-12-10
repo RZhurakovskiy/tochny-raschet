@@ -10,7 +10,8 @@ export type SourceNoteProps = {
 export function SourceNote({ updatedAt, sourceLabel, sourceUrl }: SourceNoteProps) {
   return (
     <p className="mt-6 text-sm text-muted">
-      Данные обновлены: {formatDate(updatedAt)}. Первоисточник:{" "}
+      {/* formatDate уже заканчивается на «г.», своя точка дала бы «г..» */}
+      Данные обновлены: {formatDate(updatedAt)} Первоисточник:{" "}
       <a
         href={sourceUrl}
         target="_blank"
