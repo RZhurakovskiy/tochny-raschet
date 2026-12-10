@@ -6,6 +6,7 @@ import {
   ENFORCEMENT_FEE_MIN_MONEY_2026,
   ENFORCEMENT_FEE_RATE_2026,
   MORTGAGE_INTEREST_DEDUCTION_LIMIT,
+  PROPERTY_DEDUCTION_LIMIT,
   NPD_RATE_FROM_BUSINESSES,
   NPD_RATE_FROM_INDIVIDUALS,
 } from "@/lib/calculators/constants";
@@ -67,6 +68,8 @@ export function getCalculatorSummary(slug: string, rates: YearRates): string | u
       return `Исполнительский сбор - ${percent(ENFORCEMENT_FEE_RATE_2026)}% от суммы долга, но не меньше ${formatNumber(ENFORCEMENT_FEE_MIN_MONEY_2026.individual)} ₽ для граждан и ИП и ${formatNumber(ENFORCEMENT_FEE_MIN_MONEY_2026.legalEntity)} ₽ для организаций; по неимущественным требованиям - ${formatNumber(ENFORCEMENT_FEE_FIXED_NON_MONEY_2026.individual)} и ${formatNumber(ENFORCEMENT_FEE_FIXED_NON_MONEY_2026.legalEntity)} ₽ (ст. 112 закона № 229-ФЗ, с 9 января 2026 года). Сбор берут, если должник не погасил долг добровольно в срок, обычно 5 дней.`;
     case "ipoteka-dosrochnoe-pogashenie":
       return `Платёж по ипотеке считается по формуле аннуитета: A = P × r / (1 − (1 + r)^−n), где P - остаток долга, r - месячная ставка, n - срок в месяцах. Досрочный платёж уменьшает долг и общую переплату по процентам. С уплаченных процентов можно вернуть НДФЛ: база вычета - до ${formatNumber(MORTGAGE_INTEREST_DEDUCTION_LIMIT)} ₽ (п. 4 ст. 220 НК РФ).`;
+    case "imushchestvennyy-vychet":
+      return `Имущественный вычет за покупку жилья - до ${formatNumber(PROPERTY_DEDUCTION_LIMIT)} ₽ стоимости на человека за жизнь, это до ${formatNumber(PROPERTY_DEDUCTION_LIMIT * 0.13)} ₽ возврата НДФЛ при ставке 13%; с процентов по ипотеке - ещё до ${formatNumber(MORTGAGE_INTEREST_DEDUCTION_LIMIT)} ₽ вычета, или до ${formatNumber(MORTGAGE_INTEREST_DEDUCTION_LIMIT * 0.13)} ₽ (ст. 220 НК РФ). Каждый год возвращается не больше удержанного за год налога, остаток переносится на следующие годы. При доходе выше 2,4 млн ₽ в год часть вычета возвращается по ставке 15% и выше. Супруги при покупке в браке получают по своему лимиту.`;
     case "trudovoy-dogovor-vs-samozanyatost":
       return `По трудовому договору с дохода удерживается НДФЛ 13-22%, а работодатель сам платит взносы на пенсию и больничные. Самозанятый платит налог на профессиональный доход: ${percent(NPD_RATE_FROM_INDIVIDUALS)}% с оплат от физлиц и ${percent(NPD_RATE_FROM_BUSINESSES)}% от компаний и ИП (закон № 422-ФЗ), но пенсионный стаж и больничные оплачивает сам: в ${year} году минимум ${formatKopecks(rates.voluntaryPensionAnnual)} ₽ в год на пенсию.`;
     default:

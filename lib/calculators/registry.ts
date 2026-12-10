@@ -41,7 +41,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "ipoteka",
     title: "Ипотека",
-    description: "Досрочное погашение и налоговый вычет по процентам",
+    description: "Вычет за квартиру и досрочное погашение",
   },
 ];
 
@@ -280,6 +280,22 @@ export const CALCULATORS: Calculator[] = [
     ],
     status: "published",
     priority: 12,
+  },
+  {
+    slug: "imushchestvennyy-vychet",
+    title: "Калькулятор налогового вычета за квартиру",
+    shortTitle: "Вычет за квартиру",
+    category: "ipoteka",
+    description:
+      "Сколько НДФЛ вернётся за покупку жилья и с процентов по ипотеке, за сколько лет и сколько может заявить супруг.",
+    mainKeyword: "налоговый вычет за квартиру калькулятор",
+    secondaryKeywords: [
+      "имущественный вычет калькулятор",
+      "сколько вернут за квартиру",
+      "вычет за квартиру супругам",
+    ],
+    status: "published",
+    priority: 11.5,
   },
 ];
 
