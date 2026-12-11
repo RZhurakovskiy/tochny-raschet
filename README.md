@@ -1,36 +1,163 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+# ТочныйРасчёт
 
-First, run the development server:
+**Бесплатные онлайн-калькуляторы жизненных задач: зарплата, налоги, отпуска, пособия, алименты, долги и ипотека — по актуальным формулам российского законодательства.**
+
+![Next.js](https://img.shields.io/badge/Next.js-16.5-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-148_passed-6E9F18?logo=vitest&logoColor=white)
+![Калькуляторов](https://img.shields.io/badge/калькуляторов-22-2ea44f)
+
+</div>
+
+---
+
+![Главная страница](docs/screenshots/home.png)
+
+## О проекте
+
+ТочныйРасчёт — сайт с калькуляторами для повседневных денежных и юридических вопросов: сколько получу на руки, какие будут отпускные, сколько платить алиментов, сколько сэкономлю на досрочном погашении ипотеки.
+
+- **Без регистрации.** Все расчёты выполняются в браузере, данные никуда не отправляются.
+- **Разбор по шагам.** Результат сопровождается пошаговым расчётом со ссылками на статьи закона.
+- **Ставки по годам.** МРОТ, предельные базы взносов, ставки НДФЛ и ключевая ставка ЦБ хранятся по годам; калькуляторы сами переключаются на значения нового года.
+- **Проверка недоплаты.** В калькуляторах выплат можно сравнить расчёт с суммой, которую выплатил работодатель.
+- **Ссылка на расчёт.** Введённые значения сохраняются в адресе страницы — расчётом можно поделиться или вернуться к нему позже.
+- **Удобство.** Живой пересчёт без кнопки «Рассчитать», тёмная тема, адаптивная вёрстка, история расчётов на странице «Мои расчёты», напоминания о сроках в календарь (`.ics`).
+
+## Скриншоты
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/ndfl.png" alt="Калькулятор НДФЛ и зарплаты на руки"></td>
+    <td><img src="docs/screenshots/ipoteka-dark.png" alt="Калькулятор досрочного погашения ипотеки, тёмная тема"></td>
+  </tr>
+  <tr>
+    <td align="center">НДФЛ и зарплата на руки</td>
+    <td align="center">Досрочное погашение ипотеки — тёмная тема</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/alimenty-dark.png" alt="Калькулятор алиментов, тёмная тема"></td>
+    <td><img src="docs/screenshots/home.png" alt="Главная страница"></td>
+  </tr>
+  <tr>
+    <td align="center">Алименты — тёмная тема</td>
+    <td align="center">Главная: быстрый расчёт по зарплате</td>
+  </tr>
+</table>
+
+## Калькуляторы
+
+| Раздел | Калькуляторы |
+| --- | --- |
+| **Зарплата и налоги** | НДФЛ и зарплата на руки · Оклад по зарплате на руки · Трудовой договор или самозанятость · Социальный вычет (лечение, обучение) |
+| **Отпуска и увольнение** | Отпускные · Компенсация за неиспользованный отпуск · Выходное пособие · Выплаты при увольнении |
+| **Больничные и пособия** | Больничный лист · Больничный по уходу за ребёнком |
+| **Семья и дети** | Алименты · Пособие по беременности и родам · Выплаты в декрете · Детские вычеты по НДФЛ |
+| **Долги и штрафы** | Пени по налогам и ЖКХ · Исполнительский сбор · Штраф ГИБДД со скидкой · Компенсация за задержку зарплаты · Госпошлина в суд |
+| **Жильё и ипотека** | Досрочное погашение ипотеки и вычет по процентам · Налоговый вычет за квартиру · Налог с продажи квартиры |
+
+Кроме калькуляторов на сайте есть блог со статьями (декрет и пособия, сокращение штата, самозанятость или трудовой договор) и страница «Как мы считаем» с описанием методики.
+
+## Стек
+
+| | |
+| --- | --- |
+| Фреймворк | [Next.js 16](https://nextjs.org) (App Router, статическая генерация + ISR) |
+| UI | React 19, Tailwind CSS 4, `@tailwindcss/typography` |
+| Язык | TypeScript 5 |
+| Тесты | Vitest — формулы покрыты тестами, тесты запускаются перед каждой сборкой |
+| Качество кода | ESLint 9 (`eslint-config-next`), Prettier |
+| Почта | Nodemailer — форма сообщения об ошибке отправляет письмо через SMTP |
+| Аналитика | Яндекс.Метрика (без записи введённых сумм), блоки РСЯ |
+
+SEO из коробки: `sitemap.xml`, `robots.txt`, canonical, хлебные крошки и FAQ в Schema.org (JSON-LD), динамические OG-картинки для каждой страницы, `llms.txt`.
+
+## Быстрый старт
+
+Нужен Node.js 20 или новее.
 
 ```bash
+git clone https://github.com/RZhurakovskiy/tochny-raschet.git
+cd tochny-raschet
+npm ci
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Сайт откроется на [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Команды
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Команда | Что делает |
+| --- | --- |
+| `npm run dev` | Dev-сервер с горячей перезагрузкой |
+| `npm test` | Прогон тестов формул |
+| `npm run test:watch` | Тесты в режиме наблюдения |
+| `npm run build` | Тесты + production-сборка |
+| `npm start` | Запуск собранного сайта |
+| `npm run lint` | Проверка ESLint |
+| `npm run format` | Форматирование Prettier |
 
-## Learn More
+## Переменные окружения
 
-To learn more about Next.js, take a look at the following resources:
+Полный список с комментариями — в [`.env.example`](.env.example). Основные:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Переменная | Назначение |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Публичный адрес сайта без слэша на конце. **Обязательна для production-сборки** — без неё `next build` остановится с ошибкой |
+| `NEXT_PUBLIC_SITE_NAME` | Название бренда в заголовках и подвале |
+| `NEXT_PUBLIC_YANDEX_METRIKA_ID` | ID счётчика Яндекс.Метрики |
+| `NEXT_PUBLIC_YANDEX_VERIFICATION`, `NEXT_PUBLIC_GOOGLE_VERIFICATION` | Подтверждение прав в Вебмастере и Search Console |
+| `NEXT_PUBLIC_YANDEX_ADS_BLOCK_ID` | ID рекламного блока РСЯ |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Почта для обращений по персональным данным |
+| `BUG_REPORT_SMTP_*`, `BUG_REPORT_TO_EMAIL` | SMTP для формы сообщения об ошибке (только на сервере). Настройка — в [SETUP-EMAIL.md](SETUP-EMAIL.md) |
+| `RATES_YEAR` | Посмотреть сайт со ставками другого года, например `2027` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Структура проекта
 
-## Deploy on Vercel
+```
+app/                     страницы (по одной папке на калькулятор), блог, API, sitemap, robots, OG
+components/              общие компоненты: шаблон страницы, форма калькулятора, разбор расчёта, FAQ
+  calculators/           формы конкретных калькуляторов
+  articles/              содержимое статей блога
+lib/
+  calculators/           чистые функции расчёта, без React
+    constants.ts         ставки, МРОТ, лимиты по годам
+    rates.ts             выбор значений текущего года
+    registry.ts          реестр калькуляторов и разделов
+    __tests__/           тесты формул
+  articles/              реестр статей
+  seo.ts, og-image.tsx   метаданные, JSON-LD, OG-картинки
+docs/                    план разработки, карта ключевых слов, идеи
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Как добавить калькулятор
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Напишите функцию расчёта в `lib/calculators/<slug>.ts` и тесты к ней в `lib/calculators/__tests__/`.
+2. Сделайте форму в `components/calculators/` на основе общего компонента `Calculator`.
+3. Создайте страницу `app/<slug>/page.tsx` на шаблоне `CalculatorPageLayout`.
+4. Зарегистрируйте калькулятор в `lib/calculators/registry.ts` — он сам появится в навигации, поиске, sitemap и блоке «Похожие калькуляторы».
+
+## Поддержка актуальности
+
+- **Годовые значения** (МРОТ, предельные базы, пособия) задаются по годам в `lib/calculators/constants.ts`. Значения следующего года добавляются заранее, переключение происходит само 1 января по московскому времени.
+- **Ключевая ставка ЦБ** хранится в `CBR_KEY_RATE` и `CBR_KEY_RATE_SINCE`. После каждого заседания ЦБ её нужно обновить вручную.
+
+## Документация
+
+| Файл | Содержание |
+| --- | --- |
+| [docs/plan.md](docs/plan.md) | План разработки по этапам и список задач |
+| [AUDIT.md](AUDIT.md) | Аудит проекта: найденные проблемы и их исправления |
+| [docs/keyword-map.md](docs/keyword-map.md) | Карта URL и ключевых запросов |
+| [docs/feature-ideas.md](docs/feature-ideas.md) | Идеи новых функций |
+| [docs/account-plan.md](docs/account-plan.md), [docs/prisma-schema.md](docs/prisma-schema.md) | Задумки личного кабинета |
+| [SETUP-EMAIL.md](SETUP-EMAIL.md) | Настройка почты для формы обратной связи |
+
+## Дисклеймер
+
+Расчёты носят справочный характер и не являются юридической или налоговой консультацией. Для важных решений сверяйтесь с первоисточником нормы — ссылка на него есть на каждой странице калькулятора.
