@@ -22,7 +22,12 @@ export const COURT_FEE_MAX = 900_000;
 export const COURT_FEE_NON_PROPERTY = 3_000;
 /** Судебный приказ - половина пошлины по иску (пп. 2 п. 1 ст. 333.19 НК РФ). */
 export const COURT_ORDER_SHARE = 0.5;
-/** Потребители и инвалиды I-II группы не платят пошлину с первого миллиона цены иска (пп. 2 п. 2, п. 3 ст. 333.36 НК РФ). */
+/**
+ * Потребители и инвалиды I-II группы (пп. 4 и пп. 2 п. 3 ст. 333.36 НК РФ) при цене иска до
+ * 1 000 000 ₽ пошлину не платят, а при большей - платят пошлину по шкале, уменьшенную на пошлину
+ * при цене иска 1 000 000 ₽, то есть на 25 000 ₽ (п. 4 ст. 333.36 НК РФ). Не путать с «пошлиной с
+ * суммы превышения»: так получилось бы больше.
+ */
 export const COURT_FEE_EXEMPT_CLAIM_PART = 1_000_000;
 /** При мировом соглашении в первой инстанции возвращают 70% пошлины (пп. 3 п. 1 ст. 333.40 НК РФ). */
 export const SETTLEMENT_REFUND_SHARE = 0.7;
@@ -43,7 +48,7 @@ export type CourtFeeExemption =
   | "labor"
   /** Взыскание алиментов - освобождён полностью (пп. 2 п. 1 ст. 333.36). */
   | "alimony"
-  /** Защита прав потребителей - пошлина только с цены сверх 1 000 000 ₽. */
+  /** Защита прав потребителей - до 1 000 000 ₽ без пошлины, выше - шкала минус 25 000 ₽. */
   | "consumer"
   /** Инвалид I или II группы - то же правило 1 000 000 ₽. */
   | "disabled";
@@ -51,8 +56,8 @@ export type CourtFeeExemption =
 export type CourtFeeResult = {
   /** Пошлина без льгот. */
   fullFee: number;
-  /** С какой суммы считали после льготы. */
-  taxableClaim: number;
+  /** На сколько льгота уменьшила пошлину. */
+  relief: number;
   fee: number;
   exempt: boolean;
   /** Сколько вернут при мировом соглашении в первой инстанции. */
@@ -66,15 +71,17 @@ export function calculateCourtFee(
 ): CourtFeeResult {
   const share = courtOrder ? COURT_ORDER_SHARE : 1;
   const fullFee = propertyClaimFee(claim) * share;
-  let taxableClaim = claim;
-  if (exemption === "labor" || exemption === "alimony") taxableClaim = 0;
+  let fee = fullFee;
+  if (exemption === "labor" || exemption === "alimony") fee = 0;
   if (exemption === "consumer" || exemption === "disabled") {
-    taxableClaim = Math.max(claim - COURT_FEE_EXEMPT_CLAIM_PART, 0);
+    fee =
+      claim <= COURT_FEE_EXEMPT_CLAIM_PART
+        ? 0
+        : fullFee - propertyClaimFee(COURT_FEE_EXEMPT_CLAIM_PART) * share;
   }
-  const fee = taxableClaim > 0 ? propertyClaimFee(taxableClaim) * share : 0;
   return {
     fullFee,
-    taxableClaim,
+    relief: fullFee - fee,
     fee,
     exempt: fee === 0,
     settlementRefund: courtOrder ? 0 : fee * SETTLEMENT_REFUND_SHARE,

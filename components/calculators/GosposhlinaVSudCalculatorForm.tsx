@@ -23,8 +23,8 @@ const EXEMPTION_NOTES: Record<CourtFeeExemption, string | undefined> = {
   labor:
     "Работник по иску о зарплате, компенсациях и других трудовых требованиях пошлину не платит (ст. 393 ТК РФ)",
   alimony: "По искам о взыскании алиментов пошлину не платят (пп. 2 п. 1 ст. 333.36 НК РФ)",
-  consumer: `Потребитель не платит пошлину с первых ${formatCurrency(COURT_FEE_EXEMPT_CLAIM_PART)} цены иска (п. 3 ст. 333.36 НК РФ)`,
-  disabled: `Инвалид I или II группы не платит пошлину с первых ${formatCurrency(COURT_FEE_EXEMPT_CLAIM_PART)} цены иска (пп. 2 п. 2 ст. 333.36 НК РФ)`,
+  consumer: `Потребитель при цене иска до ${formatCurrency(COURT_FEE_EXEMPT_CLAIM_PART)} пошлину не платит, при большей - пошлина по шкале минус 25 000 ₽ (пп. 4 п. 3, п. 4 ст. 333.36 НК РФ)`,
+  disabled: `Инвалид I или II группы при цене иска до ${formatCurrency(COURT_FEE_EXEMPT_CLAIM_PART)} пошлину не платит, при большей - пошлина по шкале минус 25 000 ₽ (пп. 2 п. 3, п. 4 ст. 333.36 НК РФ)`,
 };
 
 function calculate(values: CalculatorValues): CalculationResult {
@@ -67,28 +67,28 @@ function calculate(values: CalculatorValues): CalculationResult {
     ok: true,
     lines,
     breakdown: [
-      ...(r.taxableClaim !== claim
+      {
+        label: "Пошлина по шкале",
+        result: formatCurrency(r.fullFee),
+        note: courtOrder ? "За судебный приказ - 50% пошлины по иску" : undefined,
+        lawLabel: "пп. 1, 2 п. 1 ст. 333.19 НК РФ",
+        lawHref: LAW_333_19,
+      },
+      ...(r.relief > 0
         ? [
             {
-              label: "Цена иска для пошлины",
+              label: "Льгота",
               formula:
-                r.taxableClaim > 0
-                  ? `${formatCurrency(claim)} − ${formatCurrency(COURT_FEE_EXEMPT_CLAIM_PART)}`
+                r.fee > 0
+                  ? `${formatCurrency(r.fullFee)} − ${formatCurrency(r.relief)}`
                   : undefined,
-              result: formatCurrency(r.taxableClaim),
+              result: formatCurrency(r.fee),
               note,
               lawLabel: "ст. 333.36 НК РФ",
               lawHref: LAW_333_36,
             },
           ]
         : []),
-      {
-        label: "Пошлина по шкале",
-        result: formatCurrency(r.fee),
-        note: courtOrder ? "За судебный приказ - 50% пошлины по иску" : undefined,
-        lawLabel: "пп. 1 п. 1 ст. 333.19 НК РФ",
-        lawHref: LAW_333_19,
-      },
     ],
   };
 }

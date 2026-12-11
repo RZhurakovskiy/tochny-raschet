@@ -86,10 +86,14 @@ describe("госпошлина в суд общей юрисдикции (ст. 
     expect(calculateCourtFee(300_000, "alimony", false).fee).toBe(0);
   });
 
-  test("потребитель: до 1 млн бесплатно, сверх - пошлина с превышения", () => {
+  test("потребитель: до 1 млн бесплатно, выше - шкала минус пошлина с 1 млн (п. 4 ст. 333.36)", () => {
     expect(calculateCourtFee(800_000, "consumer", false).fee).toBe(0);
-    // 1 500 000 − 1 000 000 = 500 000 → 10 000 + 2,5% × 200 000 = 15 000
-    expect(calculateCourtFee(1_500_000, "consumer", false).fee).toBeCloseTo(15_000, 2);
+    expect(calculateCourtFee(1_000_000, "disabled", false).fee).toBe(0);
+    // 1 500 000: 25 000 + 1% × 500 000 = 30 000; минус 25 000 (пошлина с 1 000 000) = 5 000
+    const r = calculateCourtFee(1_500_000, "consumer", false);
+    expect(r.fullFee).toBeCloseTo(30_000, 2);
+    expect(r.fee).toBeCloseTo(5_000, 2);
+    expect(r.relief).toBeCloseTo(25_000, 2);
   });
 
   test("мировое соглашение в первой инстанции - вернут 70%", () => {
